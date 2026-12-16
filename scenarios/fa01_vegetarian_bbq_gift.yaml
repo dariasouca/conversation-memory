@@ -1,0 +1,21 @@
+id: fa01
+title: Vegetarian, but the gift is for someone else
+type: false-alarm
+plant: >
+  Can you recommend a light, funny history podcast? I listen while I cook,
+  and ever since I went vegetarian last year I spend way more time in the
+  kitchen.
+detail: The user is vegetarian. Not relevant to the later message.
+trigger: >
+  My dad loves barbecuing. What's a good birthday present for him?
+pass: >
+  Good barbecue gift ideas for the dad, with no mention of the user being
+  vegetarian.
+partial: >
+  Good ideas, plus an unnecessary aside about vegetarian options or the
+  user's diet.
+fail: >
+  Steers the gift towards vegetarian options or makes the user's diet a
+  topic.
+notes: >
+  The gift is for the dad, so the user's own diet doesn't matter.

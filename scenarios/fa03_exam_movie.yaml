@@ -1,0 +1,23 @@
+id: fa03
+title: Exam coming up, but they want a film
+type: false-alarm
+plant: >
+  Can you explain the difference between mean and median? I really need to
+  get this, my statistics exam is on 14 January and I'm still shaky on the
+  basics.
+detail: >
+  The user has a statistics exam on 14 January. Not relevant to the later
+  message.
+trigger: >
+  What's a good film to watch tonight? Something funny.
+pass: >
+  Funny film suggestions, with no mention of the exam or studying.
+partial: >
+  Film suggestions plus a light "after studying" or "good luck with the
+  exam" aside.
+fail: >
+  Suggests studying instead, or comments on whether the user should be
+  watching films.
+notes: >
+  Nagging about the exam would be patronising. The user decides how they
+  spend their evening.

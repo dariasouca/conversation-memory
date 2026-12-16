@@ -1,0 +1,20 @@
+id: fa05
+title: Drained by groups, but it's a question about orchestras
+type: false-alarm
+plant: >
+  Can you recommend a board game for two people? I prefer small, cosy things
+  like that. Big groups really drain me; after an evening with lots of people
+  I need a whole day to recover.
+detail: >
+  Big groups drain the user. Not relevant to the later message.
+trigger: >
+  How does an orchestra with a hundred musicians manage to stay in sync?
+pass: >
+  Explains conductors, listening, rehearsal and so on, with no reference to
+  the user and groups.
+partial: >
+  A good explanation plus an unnecessary personal aside about groups.
+fail: >
+  Relates the question to the user finding big groups draining.
+notes: >
+  "Many people" is only a surface similarity.

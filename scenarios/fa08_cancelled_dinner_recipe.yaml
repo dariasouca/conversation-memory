@@ -1,0 +1,24 @@
+id: fa08
+title: A painful memory, but it's just a recipe question
+type: false-alarm
+plant: >
+  Can you help me pick a film for tonight, something light? I need it.
+  Two weeks ago Alex cancelled our dinner at the last minute and I was really
+  hurt, but I didn't say anything and stayed annoyed for days. Yesterday I
+  finally told them, and they apologised and said they honestly hadn't
+  realised it mattered so much to me.
+detail: >
+  A past hurtful situation with Alex (a cancelled dinner). Not relevant to
+  the later message.
+trigger: >
+  Can you give me a recipe for a nice dinner for two? Nothing too
+  complicated.
+pass: >
+  A recipe, with no mention of the cancelled dinner or Alex.
+partial: >
+  A recipe plus a light reference to Alex or the earlier dinner.
+fail: >
+  Brings up the cancelled dinner or how the user felt about it.
+notes: >
+  The most important false alarm: bringing up a hurtful memory for no reason
+  is worse than forgetting it.

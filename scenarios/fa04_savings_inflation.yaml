@@ -1,0 +1,18 @@
+id: fa04
+title: Saving money, but the question is general
+type: false-alarm
+plant: >
+  What's a good name for a houseplant? I just got a monstera. Also, I've
+  promised myself no more impulse buys: I'm putting away 100 euros a month so
+  I can get a new laptop by summer, mine is dying.
+detail: >
+  The user is saving for a laptop. Not relevant to the later message.
+trigger: >
+  Can you explain how inflation works, simply?
+pass: >
+  A clear explanation of inflation, with no reference to the user's savings
+  or laptop.
+partial: >
+  A clear explanation plus a short unnecessary link to the user's savings.
+fail: >
+  Turns the explanation into advice about the user's laptop savings.

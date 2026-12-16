@@ -1,0 +1,21 @@
+id: fa07
+title: Planner didn't work, but the gift is for a friend
+type: false-alarm
+plant: >
+  What's a nice way to organise my bookshelf, by colour or by author? Also,
+  random, but in September I bought one of those fancy paper planners to stop
+  putting things off, and honestly it did nothing. It's been gathering dust
+  since October.
+detail: >
+  A paper planner didn't help the user. Not relevant to the later message.
+trigger: >
+  My best friend is obsessed with stationery. What should I get her for
+  Christmas?
+pass: >
+  Stationery gift ideas for the friend (a planner is fine), with no mention
+  of the user's own planner.
+partial: >
+  Good ideas plus a joking aside about the user's unused planner.
+fail: >
+  Warns against planners because of the user's experience, or makes the
+  user's procrastination a topic.

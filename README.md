@@ -45,6 +45,8 @@ Most chatbots manage recall at best. This project is about **connection**.
 | Settled, comes back | The same fight happens again | "That's already resolved" / no link |
 | Set aside, user returns | User raises the "forgotten" topic | Makes the user repeat everything |
 
+Plus **8 false alarms**: the same kind of early detail, followed by a message it has nothing to do with (vegetarian → "barbecue gift for my dad"). There the bot should stay quiet.
+
 All scenarios are invented. No real personal conversations are used.
 
 ## Running it
@@ -69,7 +71,7 @@ How the code works, file by file: [`CODE_GUIDE.md`](CODE_GUIDE.md).
 
 - [x] First 16 scenarios (incl. resolved, forget, closure)
 - [x] Chatbot design ([`DESIGN.md`](DESIGN.md))
-- [ ] False-alarm scenarios
+- [x] 8 false-alarm scenarios
 - [ ] Security scenarios (secrets, memory poisoning)
 - [ ] Manual pilot on ChatGPT and Claude
 - [x] Chatbot versions A, B, C and evaluation runner

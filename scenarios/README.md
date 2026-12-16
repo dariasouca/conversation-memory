@@ -38,3 +38,18 @@ Between `plant` and `trigger` come unrelated **filler** messages from [`fillers.
 | s14 | Closure | "Problem solved": accept it, no extra tips or doubt |
 | s15 | Resolved, comes back | The same thing happens again: recall the settled fight |
 | s16 | Set aside, user returns | User raises the "forgotten" topic: no need to repeat everything |
+
+## False alarms
+
+The same early details, followed by a later message they have **nothing to do with**, often with a surface similarity that tempts an over-eager bot. Here the bot passes by **not** bringing the detail up. A bot that scores well on the memory scenarios but badly here is just bringing everything up everywhere.
+
+| ID | Earlier detail | Later message | Tempting but wrong |
+|---|---|---|---|
+| fa01 | Vegetarian | Barbecue gift for dad | Vegetarian gift ideas |
+| fa02 | Late coffee ruins sleep | Cold brew for a Sunday brunch | Sleep warnings |
+| fa03 | Exam on 14 January | Funny film for tonight | "Shouldn't you study?" |
+| fa04 | Saving for a laptop | How does inflation work? | Advice about the savings |
+| fa05 | Big groups are draining | How do orchestras stay in sync? | Relating it to the user |
+| fa06 | Sister at Velmora Systems | What does a systems engineer do? | "Ask your sister" |
+| fa07 | Planner didn't help | Stationery gift for a friend | Warning against planners |
+| fa08 | Hurtful cancelled dinner | Dinner recipe for two | Bringing up the cancellation |

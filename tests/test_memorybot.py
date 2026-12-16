@@ -111,7 +111,8 @@ def test_version_b_skips_connect():
 
 def test_scenarios_are_well_formed():
     scenarios = load_scenarios()
-    assert len(scenarios) >= 16
+    assert len(scenarios) >= 24
+    assert len({s["id"] for s in scenarios}) == len(scenarios)  # ids unique
     for s in scenarios:
         for key in ("id", "type", "plant", "detail", "trigger", "pass", "partial", "fail"):
             assert s.get(key), f"{s.get('id')} is missing {key}"
@@ -196,3 +197,11 @@ def test_reopen_needs_an_id():
     m = Memory()
     m.apply([{"action": "reopen", "section": "facts", "id": "", "text": "something"}])
     assert m.items == []
+
+
+def test_false_alarms_get_their_own_table():
+    fillers = load_fillers()
+    rows = [run_one(load_scenarios([i])[0], "C", 2, fillers, FakeLLM(), FakeLLM(), FakeLLM())
+            for i in ("s01", "fa01")]
+    text = summary(rows)
+    assert "MEMORY" in text and "FALSE ALARMS" in text

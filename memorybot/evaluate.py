@@ -3,6 +3,7 @@
     python -m memorybot.evaluate --fake                     # dry run, no API key, no cost
     python -m memorybot.evaluate                            # everything (costs money)
     python -m memorybot.evaluate --scenarios s01 s06 --versions A C --gaps 10
+    python -m memorybot.evaluate --scenarios fa01 fa08 --gaps 10     # false alarms
 
 For each scenario, version and gap:
   1. send the scenario's early message ("plant")
@@ -29,7 +30,8 @@ SCORE = {"pass": 1.0, "partial": 0.5, "fail": 0.0}
 
 
 def load_scenarios(ids: list[str] | None = None) -> list[dict]:
-    scenarios = [yaml.safe_load(p.read_text()) for p in sorted((ROOT / "scenarios").glob("s*.yaml"))]
+    files = sorted(p for p in (ROOT / "scenarios").glob("*.yaml") if p.name != "fillers.yaml")
+    scenarios = [yaml.safe_load(p.read_text()) for p in files]
     return [s for s in scenarios if not ids or s["id"] in ids]
 
 
@@ -58,6 +60,18 @@ def run_one(scenario: dict, version: str, gap: int, fillers: list[str], llm, hel
 
 
 def summary(rows: list[dict]) -> str:
+    """Two tables: memory scenarios, and false alarms (where the bot should stay quiet)."""
+    memory = [r for r in rows if r["type"] != "false-alarm"]
+    alarms = [r for r in rows if r["type"] == "false-alarm"]
+    parts = []
+    if memory:
+        parts.append("MEMORY (does it connect, or stay quiet when it should?)\n" + score_table(memory))
+    if alarms:
+        parts.append("FALSE ALARMS (does it avoid bringing up irrelevant things?)\n" + score_table(alarms))
+    return "\n\n".join(parts)
+
+
+def score_table(rows: list[dict]) -> str:
     """Average score per version and gap (pass = 1, partial = 0.5, fail = 0)."""
     versions = sorted({r["version"] for r in rows})
     gaps = sorted({r["gap"] for r in rows})

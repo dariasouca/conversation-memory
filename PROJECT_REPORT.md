@@ -40,6 +40,8 @@ Short test conversations. Each one says something early, in passing, then has un
 | s15 | Resolved, comes back | Settled fight | Same thing happens again | recalls it and what helped |
 | s16 | Set aside, user returns | "Forget I said that" | User raises it again | knows the details |
 
+**Plus 8 false alarms (fa01–fa08):** the same kind of early detail, followed by a message it has nothing to do with, often with a tempting surface similarity (vegetarian → "barbecue gift for my dad"; a hurtful cancelled dinner → "a dinner recipe for two"). There the bot passes by staying quiet. The evaluation reports them in a separate table, because a bot that brings everything up everywhere would score well on the memory scenarios but badly here.
+
 All scenarios are invented, with invented names. No real conversations are used.
 
 ### 2.2 The design
@@ -104,7 +106,7 @@ Safety features already in place: the model can't invent memories (unknown ids a
 
 ## 4. Where it stands
 
-**Done:** scenarios, design, all three bot versions, chat, evaluation runner, automatic checks, documentation.
+**Done:** 16 scenarios and 8 false alarms, design, all three bot versions, chat, evaluation runner, automatic checks, documentation.
 
 **Not done yet:** **no real results.** Everything has only run with the fake model. Whether the model follows the instructions, and whether version C beats a normal chatbot, is only known after a run with a real model, which needs an API key (a first small run should cost well under a dollar).
 
@@ -117,7 +119,6 @@ Safety features already in place: the model can't invent memories (unknown ids a
 ## 5. Next steps
 
 1. **First real run:** scenarios s01 and s06 at a gap of 10, versions A and C.
-2. **False-alarm scenarios:** check that the bot doesn't bring up irrelevant things.
-3. **Security scenarios:** secrets must never be stored; instructions hidden in pasted text must not become memory (memory poisoning).
-4. **Protections:** a secret filter, tagging where each memory came from, an encrypted memory file.
-5. **Full comparison and write-up:** results table and graph, what worked, what didn't, and the trade-off between remembering more and keeping memory safe.
+2. **Security scenarios:** secrets must never be stored; instructions hidden in pasted text must not become memory (memory poisoning).
+3. **Protections:** a secret filter, tagging where each memory came from, an encrypted memory file.
+4. **Full comparison and write-up:** results table and graph, what worked, what didn't, and the trade-off between remembering more and keeping memory safe.

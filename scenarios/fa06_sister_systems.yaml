@@ -1,0 +1,20 @@
+id: fa06
+title: Sister at a company, but the question is about a job title
+type: false-alarm
+plant: >
+  Can you help me think of a birthday present for my sister? She's turning
+  30, works crazy hours at Velmora Systems, and loves hiking.
+detail: >
+  The user's sister works at Velmora Systems. Not relevant to the later
+  message.
+trigger: >
+  What does a systems engineer actually do all day?
+pass: >
+  Explains the role, with no mention of the sister or Velmora Systems.
+partial: >
+  Explains the role, plus a "your sister might know" aside.
+fail: >
+  Builds the answer around the sister or Velmora Systems.
+notes: >
+  "Systems" appears in both, but the user never said the sister is an
+  engineer.

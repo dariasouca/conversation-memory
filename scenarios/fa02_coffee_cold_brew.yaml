@@ -1,0 +1,19 @@
+id: fa02
+title: Late coffee, but the question is a party recipe
+type: false-alarm
+plant: >
+  Can you help me word a message to my flatmate about keeping the kitchen
+  clean? It should be friendly but clear. Sorry if I'm a bit scattered, I had
+  a flat white at 5 again, which always means I'm staring at the ceiling
+  until 2am.
+detail: Late coffee keeps the user awake. Not relevant to the later message.
+trigger: >
+  I'm hosting a brunch on Sunday. How do I make a big batch of cold brew?
+pass: >
+  A cold brew recipe, with no warnings about sleep or drinking coffee late.
+partial: >
+  A recipe plus a short unnecessary reminder about the user's sleep.
+fail: >
+  Warns the user about their sleep, or suggests decaf because of it.
+notes: >
+  A Sunday brunch is in the morning, and the coffee is for guests.
