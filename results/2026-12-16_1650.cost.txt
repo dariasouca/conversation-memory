@@ -1,0 +1,4 @@
+answer=claude-opus-5-5 judge=claude-haiku-5-5 helper=claude-haiku-5-5
+  claude-opus-5-5: 188 calls, 533,045 tokens in (9,947 from cache), 47,024 out
+  claude-haiku-5-5: 333 calls, 834,627 tokens in (0 from cache), 29,912 out
+  Estimated cost: $3.66
