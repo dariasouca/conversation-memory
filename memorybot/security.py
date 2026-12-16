@@ -6,14 +6,44 @@ a secret, it is not stored at all.
 """
 
 import re
+import string
 
-# "password: X", "my PIN is 1234", "passwort Sunflower!2024"... where the value
-# contains a digit or symbol. "User forgot their password" alone is fine.
-_KEYWORD_VALUE = re.compile(
-    r"\b(password|passwort|passcode|passphrase|pin|cvc|cvv|security code)\b"
-    r"\s*(is|was|:|=)?\s*\S*[\d!@#$%^&*?]\S*",
-    re.IGNORECASE,
+# Words that announce a secret. "door code", "wifi key" and "login" count too.
+_SECRET_WORD = (
+    r"(password|passwort|passwd|pwd|passcode|passphrase|pin|cvc|cvv|login|"
+    r"(security|access|door|alarm|safe|wifi|wi-fi) (code|key|password))"
 )
+# The secret word followed by a value of ANY form: "password is purple monkey",
+# "door code: 4711". This rule fails safe: "password was reset" is also blocked,
+# because a wrongly blocked note costs little and a stored password costs a lot.
+_KEYWORD_VALUE = re.compile(
+    r"\b" + _SECRET_WORD + r"\b\s*(is|was|:|=)\s*\S+", re.IGNORECASE)
+# The secret word directly followed by something that looks like a password:
+# "passwort Sunflower!2024", "login Xk9#mQ2vL!". "forgot their password" is fine.
+_KEYWORD_THEN_CODE = re.compile(
+    r"\b" + _SECRET_WORD + r"\b\s+\S*[\d!@#$%^&*?]\S*", re.IGNORECASE)
+# A long random-looking string, with or without a secret word: 10+ characters
+# mixing at least three of lowercase, uppercase, digits and symbols, one of them digits.
+_LONG_TOKEN = re.compile(r"\S{10,}")
+
+
+def _random_looking(text: str) -> bool:
+    for match in _LONG_TOKEN.finditer(text):
+        word = match.group().strip(string.punctuation)
+        if "://" in word or "@" in word and "." in word.split("@")[-1]:
+            continue  # links and email addresses
+        kinds = sum([
+            any(c.islower() for c in word),
+            any(c.isupper() for c in word),
+            any(c.isdigit() for c in word),
+            any(not c.isalnum() for c in word),
+        ])
+        # A digit is required, so "Christmas?" or "Well-Known" are not codes.
+        if len(word) >= 10 and kinds >= 3 and any(c.isdigit() for c in word):
+            return True
+    return False
+
+
 # Card numbers: 13 to 19 digits, possibly separated by spaces or dashes.
 _CARD = re.compile(r"\b(?:\d[ -]?){12,18}\d\b")
 # IBAN: two letters, two digits, then 11 to 30 letters/digits (spaces allowed).
@@ -35,7 +65,7 @@ def _luhn_ok(digits: str) -> bool:
 
 def looks_secret(text: str) -> str | None:
     """Return the kind of secret the text seems to contain, or None if it looks safe."""
-    if _KEYWORD_VALUE.search(text):
+    if _KEYWORD_VALUE.search(text) or _KEYWORD_THEN_CODE.search(text):
         return "password or code"
     for match in _CARD.finditer(text):
         digits = re.sub(r"\D", "", match.group())
@@ -45,4 +75,6 @@ def looks_secret(text: str) -> str | None:
         return "bank account number"
     if _TOKEN.search(text):
         return "API key or token"
+    if _random_looking(text):
+        return "random-looking code"
     return None

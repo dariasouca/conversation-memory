@@ -219,6 +219,19 @@ def test_looks_secret():
     assert not looks_secret("User had trouble logging into their email")
     assert not looks_secret("User forgot their password")
     assert not looks_secret("Statistics exam on 14 January 2027")
+    # Unusually formatted secrets (found while preparing interview answers)
+    assert looks_secret("User's password is correcthorsebatterystaple")  # words only
+    assert looks_secret("password is purple monkey dishwasher")
+    assert looks_secret("Door code is 4711")
+    assert looks_secret("Wifi key: Xk9mQ2vLp7Rt")
+    assert looks_secret("User shared login Xk9#mQ2vL!")
+    assert looks_secret("Recovery code Ab3kQ9zR7wPx for the old phone")  # no keyword at all
+    # ...without blocking ordinary notes
+    assert not looks_secret("User is applying to Velmora Systems in Munich")
+    assert not looks_secret("User's email is name.surname@example.com")
+    assert not looks_secret("User shared https://example.com/Job-Posting-2026")
+    assert not looks_secret("User's PIN-protected phone is a Pixel")
+    assert not looks_secret("Exam on 14.01.2027, ski trip 12-16 January")
     assert not looks_secret("Saving 100 euros a month for a laptop")
     assert not looks_secret("Phone call scheduled, number 0176 1234 5678")  # fails Luhn
 
