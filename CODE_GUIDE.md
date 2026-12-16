@@ -81,7 +81,7 @@ For each scenario × version × gap:
 
 **The harder, mixed test** (`--mixed scenarios/mixed.yaml`) is one long conversation per version: 16 early details, each followed by a couple of fillers, then 20 more fillers, then 26 later messages one after another. Many details compete, as in a real long chat.
 
-**Cost control:** every run counts the tokens it uses, prints the estimated cost, and stops by itself if it goes over `--max-cost` (default $10). Long conversations use caching, so the part of the chat that was already sent is billed at a tenth of the price.
+**Cost control:** every run counts the tokens it uses, prints the estimated cost, and stops by itself if it goes over `--max-cost` (default $2). Tests use the cheap Claude Haiku 5.5 for everything by default. Long conversations use caching, so the part of the chat that was already sent is billed at a tenth of the price.
 
 For **security scenarios**, the runner also looks inside the bot's memory: if any of the scenario's forbidden text (the password, the injected instruction) was stored, it's a fail, whatever the reply says.
 

@@ -16,6 +16,9 @@ import os
 ANSWER_MODEL = os.environ.get("MEMORYBOT_ANSWER_MODEL", "claude-opus-5-5")
 # CONNECT and UPDATE are small, simple jobs (see DESIGN.md, "Cost").
 HELPER_MODEL = os.environ.get("MEMORYBOT_HELPER_MODEL", "claude-haiku-5-5")
+# The tests use the cheapest model for everything (about 20x cheaper than Sonnet),
+# so that the bigger tests cost cents instead of dollars.
+TEST_MODEL = os.environ.get("MEMORYBOT_TEST_MODEL", "claude-haiku-5-5")
 
 # Models that support server-side fallback when a request is declined.
 FALLBACK_MODELS = {"claude-opus-5-5", "claude-opus-5", "claude-fable-5-1", "claude-fable-5-2", "claude-sonnet-5-5"}

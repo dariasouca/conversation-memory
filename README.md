@@ -65,9 +65,11 @@ With an Anthropic API key (`ant auth login`, or set `MEMORY_API_KEY` or `ANTHROP
 ```bash
 python -m memorybot.chat --show                   # chat; shows connections and memory changes
 python -m memorybot.evaluate --scenarios s01 s06 --gaps 10    # small, cheap run
-python -m memorybot.evaluate --mixed scenarios/mixed.yaml --versions A W B C --answer-model claude-sonnet-5-5 --judge-model claude-sonnet-5-5
+python -m memorybot.evaluate --mixed scenarios/mixed.yaml --versions A W B C
                                                   # the harder test: one long chat with 16 details
 ```
+
+Tests use Claude Haiku 5.5 for everything by default (answers, judge, background steps), because it's about 20 times cheaper; `--answer-model` and `--judge-model` switch to a bigger model. Every run stops by itself above `--max-cost` (default $2).
 
 How the code works, file by file: [`CODE_GUIDE.md`](CODE_GUIDE.md).
 

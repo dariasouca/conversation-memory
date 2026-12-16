@@ -29,7 +29,7 @@ import yaml
 
 from . import prompts
 from .bot import make_bot
-from .llm import ANSWER_MODEL, HELPER_MODEL, USAGE, BudgetExceeded, ClaudeLLM, FakeLLM
+from .llm import HELPER_MODEL, TEST_MODEL, USAGE, BudgetExceeded, ClaudeLLM, FakeLLM
 
 ROOT = Path(__file__).resolve().parent.parent
 SCORE = {"pass": 1.0, "partial": 0.5, "fail": 0.0}
@@ -141,10 +141,10 @@ def main() -> None:
     parser.add_argument("--versions", nargs="*", default=["A", "B", "C"])
     parser.add_argument("--gaps", nargs="*", type=int, default=[5, 10, 20])
     parser.add_argument("--mixed", help="plan file for one long mixed conversation, e.g. scenarios/mixed.yaml")
-    parser.add_argument("--answer-model", default=ANSWER_MODEL)
-    parser.add_argument("--judge-model", default=ANSWER_MODEL)
+    parser.add_argument("--answer-model", default=TEST_MODEL)
+    parser.add_argument("--judge-model", default=TEST_MODEL)
     parser.add_argument("--helper-model", default=HELPER_MODEL)
-    parser.add_argument("--max-cost", type=float, default=10.0, help="stop if the estimated cost goes over this (dollars)")
+    parser.add_argument("--max-cost", type=float, default=2.0, help="stop if the estimated cost goes over this (dollars)")
     parser.add_argument("--fake", action="store_true", help="dry run with a fake model")
     args = parser.parse_args()
 
