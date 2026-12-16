@@ -22,7 +22,9 @@ The memory is a list of **items**. Each item has:
 - a short **id**: G1, F3, S7… (the letter shows the section)
 - a **text**: "User is vegetarian", or for situations: "When: 2 Nov; Who: Alex; What happened: …; Felt: …; Did: …; Outcome: …"
 
-It can **add**, **update** and **remove** items, **render** them as the text the model sees, and **save/load** them to a file, so memory survives between chats.
+Each item is also **open** or **resolved** ("we're all good now"). Resolved items are kept but never brought up on their own.
+
+It can **add**, **update**, **resolve** and **remove** items, **render** them as the text the model sees, and **save/load** them to a file, so memory survives between chats.
 
 One safety rule: if the model suggests a change that makes no sense (updating an item that doesn't exist, adding an empty one), it's ignored. A bad suggestion can't corrupt the memory.
 
@@ -36,7 +38,7 @@ Each message to version C goes through three steps, exactly as in the design:
 
    The code throws away any item id that doesn't exist, so the model can't invent memories.
 2. **ANSWER** (`_answer`). The main model gets your guidance (always), the overview, the relevant items with their labels, and **only the last 6 exchanges** of the chat. Everything older has to come from the overview, which is the whole point.
-3. **UPDATE** (`_update`). A small model gets the overview and the latest exchange, and returns changes: add, update or remove.
+3. **UPDATE** (`_update`). A small model gets the overview and the latest exchange, and returns changes: add, update, resolve or remove. "Forget I said that" means remove; "it's settled" means resolve.
 
 **Version B** is the same without step 1. **Version A** (`PlainBot`) has no overview at all and sends the entire conversation every time, like a normal chatbot.
 

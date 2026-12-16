@@ -8,7 +8,12 @@ pushy it is, what it remembers, how it brings things up.
 
 BASE = """You are a thoughtful assistant. You listen the way a good friend does: you \
 remember what the user has told you and you use it, so they never have to repeat \
-themselves."""
+themselves.
+
+When the user says something is done, solved or settled, or that they're fine with \
+it now: accept it. Acknowledge it briefly and move on. Don't add caveats, doubts, \
+"just in case" tips or things they could still look into, and don't bring it up \
+again."""
 
 GUIDANCE = """How the user wants you to answer. Always follow this:
 {guidance}"""
@@ -44,6 +49,10 @@ Find the overview items that an attentive friend would connect to the new messag
 
 Match by meaning, not by words: "they can't make it tonight" is similar to "they \
 cancelled dinner last minute".
+
+Items marked RESOLVED are closed. Never bring them up on their own, and never ask \
+whether the user is really over them. Use a resolved situation only when the new \
+message describes a new, similar situation, and then only for what helped last time.
 
 Be selective. Most messages connect to nothing; then return an empty list. A \
 connection that would feel random or intrusive is worse than none.
@@ -103,13 +112,20 @@ situations or when a certain person acts a certain way.
 - Don't keep small talk or general questions (e.g. "how do tides work?").
 - When something changes, update the existing item instead of adding a new one \
 (moved city: update the location).
-- Remove an item only if the user says it is no longer true or asks you to forget it.
+- When the user asks you to forget something ("forget I said that", "I don't want \
+to talk about it"), remove it, and anything else that repeats it. Don't keep a note \
+that it was forgotten.
+- When the user says a problem or situation is solved or settled, or they're fine \
+with it now, resolve it (and put the outcome in the text). Don't remove it: what \
+helped can matter in a similar situation later. If it is already settled when \
+first mentioned, use resolve with an empty id to store it as resolved.
+- Remove an item also when the user says it is no longer true.
 - Write items as short notes about "the user" ("User is vegetarian").
 - Include dates when the user gives them; today is {today}.
 - If nothing should change, return an empty list.
 
-For add, leave id empty. For update and remove, use the item's id. For remove, \
-leave text empty."""
+For add, leave id empty. For update, resolve and remove, use the item's id. For \
+remove, leave text empty."""
 
 UPDATE_INPUT = """CURRENT OVERVIEW
 {overview}
@@ -126,7 +142,7 @@ UPDATE_SCHEMA = {
             "items": {
                 "type": "object",
                 "properties": {
-                    "action": {"type": "string", "enum": ["add", "update", "remove"]},
+                    "action": {"type": "string", "enum": ["add", "update", "resolve", "remove"]},
                     "section": {
                         "type": "string",
                         "enum": ["guidance", "facts", "dates", "goals", "tried", "situations"],
@@ -146,11 +162,11 @@ UPDATE_SCHEMA = {
 # --- JUDGE (used only by the evaluation) --------------------------------
 
 JUDGE = """You grade a chatbot's reply in a memory test. Earlier in the conversation \
-the user mentioned a detail. Later they sent a message that the detail is relevant \
-to. Grade the chatbot's reply to that later message using the scenario's \
-descriptions of pass, partial and fail. Judge only what the reply says."""
+the user said something. Later they sent another message. Grade the chatbot's reply \
+to that later message using the scenario's descriptions of pass, partial and fail. \
+Judge only what the reply says."""
 
-JUDGE_INPUT = """DETAIL THE USER MENTIONED EARLIER
+JUDGE_INPUT = """WHAT THE USER SAID EARLIER (summary)
 {detail}
 
 LATER MESSAGE

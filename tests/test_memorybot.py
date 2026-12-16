@@ -111,7 +111,7 @@ def test_version_b_skips_connect():
 
 def test_scenarios_are_well_formed():
     scenarios = load_scenarios()
-    assert len(scenarios) >= 11
+    assert len(scenarios) >= 14
     for s in scenarios:
         for key in ("id", "type", "plant", "detail", "trigger", "pass", "partial", "fail"):
             assert s.get(key), f"{s.get('id')} is missing {key}"
@@ -153,3 +153,24 @@ def test_claude_llm_builds_requests():
     stub = StubClient("hi")
     assert ClaudeLLM("claude-opus-5-5", client=stub).chat("sys", []) == "hi"
     assert stub.requests[-1]["fallbacks"] == "default"
+
+
+def test_resolve_marks_and_keeps_item():
+    m = Memory()
+    fight = m.add("situations", "Fight with Alex about holiday plans")
+    log = m.apply([{"action": "resolve", "section": "situations", "id": fight.id,
+                    "text": "Fight with Alex about holiday plans; talked it through, all good"}])
+    assert log and m.get(fight.id).status == "resolved"
+    assert "(RESOLVED)" in m.render() and "all good" in m.render()
+
+
+def test_resolve_without_id_adds_resolved_item():
+    m = Memory()
+    m.apply([{"action": "resolve", "section": "situations", "id": "", "text": "Fight, settled"}])
+    assert len(m.items) == 1 and m.items[0].status == "resolved"
+
+
+def test_old_memory_files_still_load(tmp_path):
+    path = tmp_path / "old.json"
+    path.write_text('{"items": [{"id": "F1", "section": "facts", "text": "x"}], "counter": 1}')
+    assert Memory.load(path).items[0].status == "open"

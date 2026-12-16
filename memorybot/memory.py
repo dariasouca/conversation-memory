@@ -24,6 +24,7 @@ class Item:
     id: str
     section: str
     text: str
+    status: str = "open"  # "resolved" = closed: never brought up on its own again
 
 
 @dataclass
@@ -47,7 +48,9 @@ class Memory:
                 continue
             items = self.section(name)
             if items:
-                lines = "\n".join(f"  [{item.id}] {item.text}" for item in items)
+                lines = "\n".join(
+                    f"  [{item.id}]{' (RESOLVED)' if item.status == 'resolved' else ''} {item.text}"
+                    for item in items)
                 parts.append(f"{heading}\n{lines}")
         return "\n\n".join(parts) if parts else "(empty: nothing remembered yet)"
 
@@ -68,6 +71,16 @@ class Memory:
         item.text = text
         return True
 
+    def resolve(self, item_id: str, text: str = "") -> bool:
+        """Mark an item as closed ("we're all good now", "problem solved")."""
+        item = self.get(item_id)
+        if item is None:
+            return False
+        item.status = "resolved"
+        if text:
+            item.text = text
+        return True
+
     def remove(self, item_id: str) -> bool:
         item = self.get(item_id)
         if item is None:
@@ -85,6 +98,13 @@ class Memory:
                 log.append(f"+ [{item.id}] {text}")
             elif action == "update" and self.update(item_id, text):
                 log.append(f"~ [{item_id}] {text}")
+            elif action == "resolve" and self.resolve(item_id, text):
+                log.append(f"✓ [{item_id}] resolved")
+            elif action == "resolve" and not item_id and change["section"] in SECTIONS and text:
+                # Already settled when first mentioned: store it as resolved straight away.
+                item = self.add(change["section"], text)
+                item.status = "resolved"
+                log.append(f"✓ [{item.id}] {text} (resolved)")
             elif action == "remove" and self.remove(item_id):
                 log.append(f"- [{item_id}]")
             # Anything else (unknown id, empty text) is ignored on purpose:

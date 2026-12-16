@@ -108,6 +108,20 @@ What changes compared with facts:
 - **Situations pile up, so they can't all be shown at once.** Facts fit in a short note; a few months of situations don't. Situations are stored separately and the CONNECT step searches them for the most similar ones.
 - **Remind and ask, don't judge.** The bot only knows your side. So it brings up the earlier situation and asks (*"What happened last time? Does this feel the same?"*) rather than drawing conclusions about the other person.
 
+## Closing and forgetting
+
+Remembering well also means knowing when to let go. Three rules:
+
+| The user says | What the bot does |
+|---|---|
+| "Forget I said that" / "I don't want to talk about it" | **Removes** it from memory completely, with no note that it was forgotten. |
+| "We're all good now" / "it's settled" | **Marks it resolved.** It's never brought up again on its own, and the bot never asks "are you really okay with that?". It's kept for one reason only: if a *new*, similar situation comes up, what helped last time can still be useful. |
+| "Problem solved, thanks" | **Accepts it.** A short acknowledgement and nothing more: no extra caveats, no "just in case" tips, no suggestion that it may not really be solved. Done is done. |
+
+These are tested like everything else (scenarios s12–s14), and here the right behaviour is **not** making the connection.
+
+One known limit: after "forget", the item is gone from the memory, but the last few messages of the current chat still contain it until they scroll out of the recent window.
+
 ## Walk-through: the exam scenario (s06)
 
 | Step | What happens |

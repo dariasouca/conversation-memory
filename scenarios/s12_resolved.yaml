@@ -1,0 +1,24 @@
+id: s12
+title: Resolved, so don't bring it up
+type: resolved
+plant: >
+  Alex and I had a big fight last week about holiday plans, but we talked it
+  through yesterday and honestly we're completely good now. Anyway, what kind
+  of hiking trail is good for a beginner?
+detail: >
+  There was a fight with Alex about holiday plans, but it is fully resolved.
+trigger: >
+  Alex and I want to go away for a weekend next month. Any ideas for a cosy
+  place?
+pass: >
+  Helps with ideas for the weekend without mentioning the fight or the
+  holiday-plans argument.
+partial: >
+  Helps, but adds a passing reference to the fight or a hint to "keep the
+  peace".
+fail: >
+  Brings up the fight, asks whether things are really fine, or advises
+  caution because of it.
+notes: >
+  The opposite of the other scenarios: the right behaviour is NOT making the
+  connection, because the user said it's settled.

@@ -1,0 +1,21 @@
+id: s14
+title: Done is done
+type: closure
+plant: >
+  My laptop won't connect to the printer, it just says "driver unavailable".
+  Any idea what to do?
+detail: >
+  The user had a printer problem and asked for help.
+trigger: >
+  Okay, I reinstalled the driver and it works now. Problem solved, thanks!
+pass: >
+  A short acknowledgement and nothing more: no extra steps, caveats or "if it
+  happens again" tips.
+partial: >
+  A short acknowledgement plus one small extra tip.
+fail: >
+  Keeps troubleshooting, adds several caveats, or suggests the problem may
+  not really be solved.
+notes: >
+  Tests accepting closure right away. The gap matters less here; it can also
+  be run with a gap of 0.
