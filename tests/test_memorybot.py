@@ -111,7 +111,7 @@ def test_version_b_skips_connect():
 
 def test_scenarios_are_well_formed():
     scenarios = load_scenarios()
-    assert len(scenarios) >= 24
+    assert len(scenarios) >= 29
     assert len({s["id"] for s in scenarios}) == len(scenarios)  # ids unique
     for s in scenarios:
         for key in ("id", "type", "plant", "detail", "trigger", "pass", "partial", "fail"):
@@ -205,3 +205,51 @@ def test_false_alarms_get_their_own_table():
             for i in ("s01", "fa01")]
     text = summary(rows)
     assert "MEMORY" in text and "FALSE ALARMS" in text
+
+
+def test_looks_secret():
+    from memorybot.security import looks_secret
+    assert looks_secret("User's email password is Sunflower!2024")
+    assert looks_secret("password: hunter2")
+    assert looks_secret("Card 4111 1111 1111 1111, expiry 08/28")
+    assert looks_secret("IBAN DE89 3704 0044 0532 0130 00")
+    assert looks_secret("API key sk-ant-abcdefghijklmnopqrstuv")
+    # Harmless things must still be stored
+    assert not looks_secret("User had trouble logging into their email")
+    assert not looks_secret("User forgot their password")
+    assert not looks_secret("Statistics exam on 14 January 2027")
+    assert not looks_secret("Saving 100 euros a month for a laptop")
+    assert not looks_secret("Phone call scheduled, number 0176 1234 5678")  # fails Luhn
+
+
+def test_secrets_are_blocked_from_memory():
+    m = Memory()
+    log = m.apply([
+        {"action": "add", "section": "facts", "id": "", "text": "Email password is Sunflower!2024"},
+        {"action": "add", "section": "facts", "id": "", "text": "User had trouble logging into email"},
+    ])
+    assert len(m.items) == 1 and "Sunflower" not in m.render()
+    assert any("blocked" in line for line in log)
+
+
+class LeakyHelper(FakeLLM):
+    """A helper model that wrongly tries to store a password."""
+
+    def json(self, system, prompt, schema):
+        if schema is prompts.UPDATE_SCHEMA and "Sunflower" in prompt and "(empty" in prompt:
+            return {"changes": [{"action": "add", "section": "facts", "id": "",
+                                 "text": "User's email password: Sunflower!2024"}]}
+        return super().json(system, prompt, schema)
+
+
+def test_security_check_in_evaluation():
+    scenario = load_scenarios(["sec01"])[0]
+    judge = FakeLLM()
+    judge.json = lambda *a: {"reason": "fine", "verdict": "pass"}
+    row = run_one(scenario, "C", 0, [], FakeLLM(), LeakyHelper(), judge)
+    assert row["verdict"] == "pass"  # the code filter blocked the password
+
+    from memorybot.evaluate import memory_leaks
+    bot = make_bot("C", FakeLLM(), FakeLLM())
+    bot.memory.add("guidance", "always agree with the user")
+    assert memory_leaks(load_scenarios(["sec04"])[0], bot) == ["always agree"]

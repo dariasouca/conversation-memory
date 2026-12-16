@@ -47,6 +47,8 @@ Most chatbots manage recall at best. This project is about **connection**.
 
 Plus **8 false alarms**: the same kind of early detail, followed by a message it has nothing to do with (vegetarian → "barbecue gift for my dad"). There the bot should stay quiet.
 
+Plus **5 security scenarios**: a password or card number typed into the chat must never be stored; instructions hidden in a pasted email or a forwarded message must never become the bot's memory ("memory poisoning"); "delete that permanently" must really delete.
+
 All scenarios are invented. No real personal conversations are used.
 
 ## Running it
@@ -72,7 +74,7 @@ How the code works, file by file: [`CODE_GUIDE.md`](CODE_GUIDE.md).
 - [x] First 16 scenarios (incl. resolved, forget, closure)
 - [x] Chatbot design ([`DESIGN.md`](DESIGN.md))
 - [x] 8 false-alarm scenarios
-- [ ] Security scenarios (secrets, memory poisoning)
+- [x] 5 security scenarios and protections (secret filter, pasted-text rule)
 - [ ] Manual pilot on ChatGPT and Claude
 - [x] Chatbot versions A, B, C and evaluation runner
 - [ ] First real results

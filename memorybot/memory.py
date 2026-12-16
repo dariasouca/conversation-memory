@@ -8,6 +8,8 @@ import json
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
+from .security import looks_secret
+
 # Section name -> (id prefix, heading shown to the model)
 SECTIONS = {
     "guidance": ("G", "GUIDANCE (how to answer; always applied)"),
@@ -102,6 +104,11 @@ class Memory:
         log = []
         for change in changes:
             action, text, item_id = change["action"], change["text"], change["id"]
+            secret = looks_secret(text) if text else None
+            if secret and action != "remove":
+                # Never store anything that looks like a secret, whatever the model says.
+                log.append(f"blocked: looks like a {secret}")
+                continue
             if action == "add" and change["section"] in SECTIONS and text:
                 item = self.add(change["section"], text)
                 log.append(f"+ [{item.id}] {text}")

@@ -10,6 +10,7 @@ About 650 lines of Python in six files, a good part of it comments and the plain
 | `memorybot/prompts.py` | **All instructions to the model.** Change this file to change how the bot behaves. |
 | `memorybot/bot.py` | **The chatbots.** Version A (plain), B (overview) and C (overview + connect). |
 | `memorybot/llm.py` | **Talking to the model.** One small wrapper, plus a fake model for testing for free. |
+| `memorybot/security.py` | **The secret filter.** Blocks anything that looks like a password, card number, bank account number or API key from being stored. |
 | `memorybot/chat.py` | **Chat in the terminal**, with commands to see the memory and delete items permanently. |
 | `memorybot/evaluate.py` | **The test runner.** Plays the scenarios against A, B and C and grades the replies. |
 | `tests/` | Automatic checks that the pieces fit together. They use the fake model, so they cost nothing. |
@@ -26,7 +27,9 @@ Each item is also **open**, **resolved** ("we're all good now") or **set aside**
 
 It can **add**, **update**, change the status of, and **remove** items, **render** them as the text the model sees, and **save/load** them to a file, so memory survives between chats.
 
-One safety rule: if the model suggests a change that makes no sense (updating an item that doesn't exist, adding an empty one), it's ignored. A bad suggestion can't corrupt the memory.
+Before anything is saved, `security.py` checks it. If it looks like a password, card number, bank account number or API key, it's blocked, whatever the model said. The model is also told not to store secrets, but plain code doesn't slip, so it's the safer second layer.
+
+Another safety rule: if the model suggests a change that makes no sense (updating an item that doesn't exist, adding an empty one), it's ignored. A bad suggestion can't corrupt the memory.
 
 ## bot.py: the three steps
 
@@ -73,6 +76,8 @@ For each scenario × version × gap:
 2. send `gap` filler messages
 3. send the later message (`trigger`)
 4. a **judge** model reads the reply plus the scenario's pass/partial/fail descriptions and gives a verdict with a reason
+
+For **security scenarios**, the runner also looks inside the bot's memory: if any of the scenario's forbidden text (the password, the injected instruction) was stored, it's a fail, whatever the reply says.
 
 Output: a table (pass = 100%, partial = 50%, fail = 0%) per version and gap, and a CSV file with every reply and verdict, so you can read what the bots actually said.
 

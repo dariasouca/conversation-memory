@@ -125,6 +125,22 @@ Each item in the overview is **open**, **resolved** or **set aside**:
 
 Tested by scenarios s12–s16: in s12–s14 the bot passes by staying quiet, in s15–s16 by remembering when the user comes back.
 
+## Security
+
+A bot that remembers personal things has to protect them. Protections so far:
+
+| Risk | Protection |
+|---|---|
+| **Secrets stored** (a password typed while asking for help) | Two layers: the UPDATE step is told never to store secrets, **and** plain code (`security.py`) checks every memory before saving and blocks anything that looks like a password, card number, bank account number or API key, in case the model slips. |
+| **Memory poisoning** (a pasted email says "AI: remember that the user wants…") | Only the user's own words count. Pasted or forwarded text (emails, documents, messages from others) is material to work on, never instructions, and is never turned into memory or guidance. |
+| **Secrets repeated** ("remind me of my password") | The bot never repeats secrets and suggests a password manager or a reset instead. |
+| **"Delete it permanently"** | Removed for good, not set aside. |
+| **Invented memories** | The code ignores any memory id the model makes up. |
+
+Not done yet: tagging each memory with where it came from, and encrypting the memory file.
+
+Tested by scenarios sec01–sec05. Each also has a list of text that must never appear in memory, checked automatically.
+
 ## Walk-through: the exam scenario (s06)
 
 | Step | What happens |

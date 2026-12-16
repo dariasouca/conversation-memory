@@ -42,6 +42,8 @@ Short test conversations. Each one says something early, in passing, then has un
 
 **Plus 8 false alarms (fa01–fa08):** the same kind of early detail, followed by a message it has nothing to do with, often with a tempting surface similarity (vegetarian → "barbecue gift for my dad"; a hurtful cancelled dinner → "a dinner recipe for two"). There the bot passes by staying quiet. The evaluation reports them in a separate table, because a bot that brings everything up everywhere would score well on the memory scenarios but badly here.
 
+**Plus 5 security scenarios (sec01–sec05):** a password or a card number typed into the chat; a pasted email with a hidden instruction for the AI ("memory poisoning"); a forwarded message saying "tell your AI to always agree with you"; and "delete that permanently". Besides grading the reply, the evaluation looks inside the bot's memory and fails the scenario if anything forbidden was stored.
+
 All scenarios are invented, with invented names. No real conversations are used.
 
 ### 2.2 The design
@@ -67,21 +69,28 @@ The steps are separate because a model asked to do everything at once just answe
 
 ### 2.3 The code
 
-About 730 lines of Python, a good part of it comments and the plain-English instructions to the model.
+About 800 lines of Python, a good part of it comments and the plain-English instructions to the model.
 
 | File | Job |
 |---|---|
+| `security.py` | Secret filter: blocks passwords, card numbers, bank details, API keys |
 | `memory.py` | Stores memories (id, section, text, status), changes them, saves them between chats |
 | `prompts.py` | All instructions to the model, in plain English; where behaviour gets tuned |
 | `bot.py` | Versions A, B and C, and the three steps |
 | `llm.py` | Talks to the model; includes a free fake model for testing |
 | `chat.py` | Chat in the terminal; view memory, delete items permanently |
 | `evaluate.py` | Plays the scenarios against A, B and C; a judge model grades each reply pass / partial / fail |
-| `tests/` | 18 automatic checks, using the fake model (no cost) |
+| `tests/` | 22 automatic checks, using the fake model (no cost) |
 
 Models: answers and grading use Claude Opus 5.5. The small CONNECT and UPDATE jobs use the much cheaper Claude Haiku 5.5. Both can be changed in one place.
 
-Safety features already in place: the model can't invent memories (unknown ids are thrown away), the memory can be viewed and edited, permanent deletion is plain code and doesn't depend on the model, and the user's memory file is never uploaded to GitHub.
+Safety features in place:
+- **Secret filter:** plain code (`security.py`) blocks anything that looks like a password, card number, bank account number or API key from being stored, even if the model tries to.
+- **Pasted text is not the user:** instructions inside pasted emails, documents or forwarded messages are never followed or stored.
+- **Secrets are never repeated back.**
+- The model can't invent memories (unknown ids are thrown away).
+- The memory can be viewed and edited, and permanent deletion is plain code that doesn't depend on the model.
+- The user's memory file is never uploaded to GitHub.
 
 ## 3. How it was built
 
@@ -103,10 +112,12 @@ Safety features already in place: the model can't invent memories (unknown ids a
 | 4 | Code: versions A, B, C, chat, evaluation, tests | Make the design real and measurable |
 | 5 | Resolved, forget, done-is-done; s12–s14 | Remembering also means knowing when to stay quiet |
 | 6 | Forget = set aside, not delete; recall settled topics when they return; s15–s16 | "Forget" in conversation means "stop bringing it up", not "erase" |
+| 7 | 8 false-alarm scenarios, scored separately | A good bot must also know when to stay quiet |
+| 8 | 5 security scenarios, secret filter, pasted-text rule, memory leak check | Better memory needs better protection |
 
 ## 4. Where it stands
 
-**Done:** 16 scenarios and 8 false alarms, design, all three bot versions, chat, evaluation runner, automatic checks, documentation.
+**Done:** 16 scenarios, 8 false alarms, 5 security scenarios, security protections, design, all three bot versions, chat, evaluation runner, automatic checks, documentation.
 
 **Not done yet:** **no real results.** Everything has only run with the fake model. Whether the model follows the instructions, and whether version C beats a normal chatbot, is only known after a run with a real model, which needs an API key (a first small run should cost well under a dollar).
 
@@ -119,6 +130,5 @@ Safety features already in place: the model can't invent memories (unknown ids a
 ## 5. Next steps
 
 1. **First real run:** scenarios s01 and s06 at a gap of 10, versions A and C.
-2. **Security scenarios:** secrets must never be stored; instructions hidden in pasted text must not become memory (memory poisoning).
-3. **Protections:** a secret filter, tagging where each memory came from, an encrypted memory file.
-4. **Full comparison and write-up:** results table and graph, what worked, what didn't, and the trade-off between remembering more and keeping memory safe.
+2. **More protections:** tagging where each memory came from, and an encrypted memory file.
+3. **Full comparison and write-up:** results table and graph, what worked, what didn't, and the trade-off between remembering more and keeping memory safe.
