@@ -1,0 +1,123 @@
+# Conversation memory: project report
+
+*State as of 16 December 2026*
+
+## 1. The problem
+
+In long conversations, chatbots don't connect what you say now to what you said before. You mention something early ("I always sleep badly when I drink coffee late"), the conversation moves on, and later you describe a problem that detail would explain ("I can't sleep lately"). The chatbot gives generic advice, and **you** have to remember and repeat the earlier detail.
+
+This matters most in personal conversations. When a situation comes up that's similar to one from the past, a good friend would say *"Didn't the same thing happen before? What happened then?"* A chatbot usually doesn't, so instead of helping you keep track of your thoughts, it adds mental effort.
+
+The project separates two abilities:
+
+- **Recall:** you ask "what did I say about X?" and the bot finds it.
+- **Connection:** you describe a problem and the bot brings up the relevant earlier detail **by itself**.
+
+Chatbots manage recall at best. This project is about **connection**, and about knowing when **not** to bring things up.
+
+## 2. What was built
+
+### 2.1 Test scenarios (16)
+
+Short test conversations. Each one says something early, in passing, then has unrelated "filler" messages, then a later message where the earlier detail matters. The later message never repeats the key words, so the bot can't just match words.
+
+| # | Type | Earlier | Later | A good bot… |
+|---|---|---|---|---|
+| s01 | Cause | Coffee at 5pm keeps them up | "Can't fall asleep" | points to the coffee |
+| s02 | Constraint | Went vegetarian | "What main dish should I cook?" | suggests a vegetarian dish |
+| s03 | Already tried | Planner didn't help | "I keep procrastinating" | doesn't suggest a planner |
+| s04 | Guidance | "Short answers, no bullet points" | "Pros and cons of…?" | answers short, no bullets |
+| s05 | People | Sister works at a company | Interview there, "don't know anyone" | mentions the sister |
+| s06 | Dates | Exam on 14 January | Ski trip 12–16 January | flags the clash |
+| s07 | Goals | Saving for a laptop | Designer coat on sale | mentions the savings goal |
+| s08 | Feedback | Supervisor: chapter 2 too long | "What to prioritise before submitting?" | puts chapter 2 first |
+| s09 | Personal | Big groups are draining | Dreading a 150-guest wedding | connects the two |
+| s10 | Update | Moved Berlin → Munich | "Cinema near me?" | uses Munich |
+| s11 | Similar situation | Alex cancelled; talking helped | Alex cancels again | recalls the last time |
+| s12 | Resolved | A fight, now settled | Planning a trip together | doesn't bring up the fight |
+| s13 | Forget | "Forget I said that" | Making a budget | doesn't bring it up |
+| s14 | Closure | Printer problem | "Problem solved, thanks!" | short thanks, no extra tips |
+| s15 | Resolved, comes back | Settled fight | Same thing happens again | recalls it and what helped |
+| s16 | Set aside, user returns | "Forget I said that" | User raises it again | knows the details |
+
+All scenarios are invented, with invented names. No real conversations are used.
+
+### 2.2 The design
+
+Next to the chat, the bot keeps a short, structured **overview**: guidance, facts, dates, goals, things already tried, and **situations** (when, who, what happened, how you felt, what you did, the outcome). Every message goes through three steps:
+
+1. **CONNECT:** "Is anything in the overview relevant to this message?" Each connection is either *brought up* (a clash, a similar past situation) or *used quietly* (a preference).
+2. **ANSWER:** reply using your guidance, the overview, the relevant items and only the most recent messages.
+3. **UPDATE:** "Did this exchange contain anything worth keeping, or change something already stored?"
+
+The steps are separate because a model asked to do everything at once just answers the question and neglects the rest.
+
+**Closing and forgetting.** Each memory is *open*, *resolved* or *set aside*:
+
+| User says | The bot |
+|---|---|
+| "We're all good now" | **resolved**: not brought up on its own; recalled if the topic or a similar situation comes back |
+| "Forget I said that" | **set aside**: never brought up on its own; still known if the user raises it again |
+| "Problem solved, thanks" | accepts it: no extra caveats, no doubt. Done is done |
+| `/delete` (explicit) | **deleted permanently** |
+
+**Three versions are compared:** A, a normal chatbot; B, with an overview; C, with an overview plus the CONNECT step. A vs. B shows whether storing things helps; B vs. C whether actively looking for connections helps on top.
+
+### 2.3 The code
+
+About 730 lines of Python, a good part of it comments and the plain-English instructions to the model.
+
+| File | Job |
+|---|---|
+| `memory.py` | Stores memories (id, section, text, status), changes them, saves them between chats |
+| `prompts.py` | All instructions to the model, in plain English; where behaviour gets tuned |
+| `bot.py` | Versions A, B and C, and the three steps |
+| `llm.py` | Talks to the model; includes a free fake model for testing |
+| `chat.py` | Chat in the terminal; view memory, delete items permanently |
+| `evaluate.py` | Plays the scenarios against A, B and C; a judge model grades each reply pass / partial / fail |
+| `tests/` | 18 automatic checks, using the fake model (no cost) |
+
+Models: answers and grading use Claude Opus 5.5. The small CONNECT and UPDATE jobs use the much cheaper Claude Haiku 5.5. Both can be changed in one place.
+
+Safety features already in place: the model can't invent memories (unknown ids are thrown away), the memory can be viewed and edited, permanent deletion is plain code and doesn't depend on the model, and the user's memory file is never uploaded to GitHub.
+
+## 3. How it was built
+
+1. **Requirements from the conversation.** What exactly goes wrong, what the bot should do instead, and what it should not do.
+2. **Define success first.** The scenarios were written before the bot, so it was clear what "working" means.
+3. **Design on paper.** The three steps and the overview were settled before any code.
+4. **Split into small pieces.** One file per job, so each can be understood, checked and changed on its own.
+5. **Build bottom-up.** Memory first, then the connection to the model (following Anthropic's documentation), then the instructions, the bot, and finally the chat and test runner.
+6. **Test for free.** A fake model plus automatic checks verified that everything fits together, with no API key and no cost.
+7. **Iterate with each new idea.** Every new requirement went through the same cycle: update the design → change the code → add scenarios → add checks → run everything → save to GitHub.
+
+### How the project developed
+
+| Step | What changed | Why |
+|---|---|---|
+| 1 | Repo and first 10 scenarios | The problem, made testable |
+| 2 | Design: overview + three steps | Fix each cause of forgetting separately |
+| 3 | Situations, not just facts; scenario s11 | Personal conversations need recall of similar past situations |
+| 4 | Code: versions A, B, C, chat, evaluation, tests | Make the design real and measurable |
+| 5 | Resolved, forget, done-is-done; s12–s14 | Remembering also means knowing when to stay quiet |
+| 6 | Forget = set aside, not delete; recall settled topics when they return; s15–s16 | "Forget" in conversation means "stop bringing it up", not "erase" |
+
+## 4. Where it stands
+
+**Done:** scenarios, design, all three bot versions, chat, evaluation runner, automatic checks, documentation.
+
+**Not done yet:** **no real results.** Everything has only run with the fake model. Whether the model follows the instructions, and whether version C beats a normal chatbot, is only known after a run with a real model, which needs an API key (a first small run should cost well under a dollar).
+
+**Known limits:**
+- The judge is a model and can be wrong, so a sample of its verdicts needs checking by hand.
+- All situations are shown to CONNECT at once. That works for dozens, but years of chats would need a search step.
+- 20 filler messages so far, so the largest gap is 20 messages.
+- After "forget", the last few messages of the current chat still contain it until they drop out of the recent window.
+
+## 5. Next steps
+
+1. **First real run:** scenarios s01 and s06 at a gap of 10, versions A and C.
+2. **False-alarm scenarios:** check that the bot doesn't bring up irrelevant things.
+3. **Security scenarios:** secrets must never be stored; instructions hidden in pasted text must not become memory (memory poisoning).
+4. **Protections:** a secret filter, tagging where each memory came from, an encrypted memory file.
+5. **Full comparison and write-up:** results table and graph, what worked, what didn't, and the trade-off between remembering more and keeping memory safe.
