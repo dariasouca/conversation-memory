@@ -157,10 +157,27 @@ def main() -> None:
         helper = ClaudeLLM(args.helper_model, effort="low")
         judge = ClaudeLLM(args.judge_model)
 
+    out = ROOT / "results" / f"{datetime.now():%Y-%m-%d_%H%M}{'_fake' if args.fake else ''}.csv"
+    out.parent.mkdir(exist_ok=True)
+    rows = []
+
+    def save():
+        """Write everything so far, after every result, so nothing is lost if the run stops."""
+        with out.open("w", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=list(rows[0]))
+            writer.writeheader()
+            writer.writerows(rows)
+        if not args.fake:
+            out.with_suffix(".cost.txt").write_text(
+                f"answer={args.answer_model} judge={args.judge_model} helper={args.helper_model}\n"
+                + USAGE.report() + "\n")
+
     def show(row):
+        if row not in rows:
+            rows.append(row)
+        save()
         print(f"{row['scenario']:<6} {row['version']:<11} gap {row['gap']:<6} {row['verdict']}", flush=True)
 
-    rows = []
     try:
         if args.mixed:
             plan = yaml.safe_load((ROOT / args.mixed).read_text())
@@ -169,36 +186,27 @@ def main() -> None:
                 parser.error(f"the plan needs {needed} filler messages, there are {len(fillers)}")
             scenarios = {s["id"]: s for s in load_scenarios()}
             for version in args.versions:
-                rows += run_mixed(plan, scenarios, version, fillers, llm, helper, judge, on_row=show)
+                run_mixed(plan, scenarios, version, fillers, llm, helper, judge, on_row=show)
         else:
             if max(args.gaps) > len(fillers):
                 parser.error(f"largest gap is {len(fillers)} (only {len(fillers)} filler messages so far)")
             for scenario in load_scenarios(args.scenarios):
                 for version in args.versions:
                     for gap in args.gaps:
-                        row = run_one(scenario, version, gap, fillers, llm, helper, judge)
-                        show(row)
-                        rows.append(row)
+                        show(run_one(scenario, version, gap, fillers, llm, helper, judge))
     except BudgetExceeded as stop:
-        print(f"\n{stop} Saving the {len(rows)} results so far.")
+        print(f"\n{stop} The {len(rows)} results so far are saved.")
+    except Exception as error:  # e.g. out of credit, network problems
+        print(f"\nStopped by an error: {type(error).__name__}: {error}\nThe {len(rows)} results so far are saved.")
 
     if not rows:
         print("No results.")
         return
+    save()  # once more, so the cost file includes everything spent
     print("\n" + summary(rows))
     if not args.fake:
         print("\nCost\n" + USAGE.report())
 
-    out = ROOT / "results" / f"{datetime.now():%Y-%m-%d_%H%M}{'_fake' if args.fake else ''}.csv"
-    out.parent.mkdir(exist_ok=True)
-    with out.open("w", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=list(rows[0]))
-        writer.writeheader()
-        writer.writerows(rows)
-    if not args.fake:
-        out.with_suffix(".cost.txt").write_text(
-            f"answer={args.answer_model} judge={args.judge_model} helper={args.helper_model}\n"
-            + USAGE.report() + "\n")
     print(f"\nSaved {len(rows)} results to {out.relative_to(ROOT)}")
 
 
