@@ -21,8 +21,55 @@ HELPER_MODEL = os.environ.get("MEMORYBOT_HELPER_MODEL", "claude-haiku-5-5")
 FALLBACK_MODELS = {"claude-opus-5-5", "claude-opus-5", "claude-fable-5-1", "claude-fable-5-2", "claude-sonnet-5-5"}
 
 
+# Dollars per million tokens: (input, output). Cache writes cost 1.25x input,
+# cache reads 0.1x input.
+PRICES = {
+    "claude-opus-5-5": (4.00, 20.00),
+    "claude-sonnet-5-5": (2.00, 10.00),
+    "claude-haiku-5-5": (0.10, 0.50),
+}
+
+
 class ModelError(RuntimeError):
     pass
+
+
+class BudgetExceeded(RuntimeError):
+    pass
+
+
+class Usage:
+    """Counts tokens per model, so every run can report what it cost."""
+
+    def __init__(self, max_cost: float | None = None):
+        self.tokens: dict[str, dict[str, int]] = {}
+        self.max_cost = max_cost
+
+    def add(self, model: str, usage) -> None:
+        t = self.tokens.setdefault(model, {"input": 0, "output": 0, "cache_write": 0, "cache_read": 0, "calls": 0})
+        t["input"] += usage.input_tokens or 0
+        t["output"] += usage.output_tokens or 0
+        t["cache_write"] += getattr(usage, "cache_creation_input_tokens", 0) or 0
+        t["cache_read"] += getattr(usage, "cache_read_input_tokens", 0) or 0
+        t["calls"] += 1
+        if self.max_cost is not None and self.cost() > self.max_cost:
+            raise BudgetExceeded(f"Stopped: estimated cost ${self.cost():.2f} is over the ${self.max_cost:.2f} limit.")
+
+    def cost(self) -> float:
+        total = 0.0
+        for model, t in self.tokens.items():
+            price_in, price_out = PRICES.get(model, (4.00, 20.00))
+            total += (t["input"] + 1.25 * t["cache_write"] + 0.1 * t["cache_read"]) * price_in / 1e6
+            total += t["output"] * price_out / 1e6
+        return total
+
+    def report(self) -> str:
+        lines = [f"  {m}: {t['calls']} calls, {t['input'] + t['cache_write'] + t['cache_read']:,} tokens in "
+                 f"({t['cache_read']:,} from cache), {t['output']:,} out" for m, t in self.tokens.items()]
+        return "\n".join(lines + [f"  Estimated cost: ${self.cost():.2f}"])
+
+
+USAGE = Usage()  # shared by every model in a run
 
 
 class ClaudeLLM:
@@ -37,7 +84,9 @@ class ClaudeLLM:
         self.client = client or anthropic.Anthropic(api_key=key)
 
     def chat(self, system: str, messages: list[dict]) -> str:
-        return self._create(system=system, messages=messages)
+        # Caching: in a long chat, everything before the newest message was already
+        # sent last time, so it can be read from cache at a tenth of the price.
+        return self._create(system=system, messages=messages, cache=True)
 
     def json(self, system: str, prompt: str, schema: dict) -> dict:
         text = self._create(
@@ -47,7 +96,8 @@ class ClaudeLLM:
         )
         return json.loads(text)
 
-    def _create(self, system: str, messages: list[dict], format: dict | None = None) -> str:
+    def _create(self, system: str, messages: list[dict], format: dict | None = None,
+                cache: bool = False) -> str:
         output_config = {}
         if self.effort:
             output_config["effort"] = self.effort
@@ -56,6 +106,8 @@ class ClaudeLLM:
         request = dict(model=self.model, max_tokens=16000, system=system, messages=messages)
         if output_config:
             request["output_config"] = output_config
+        if cache:
+            request["cache_control"] = {"type": "ephemeral"}
 
         if self.model in FALLBACK_MODELS:
             response = self.client.beta.messages.create(
@@ -64,6 +116,7 @@ class ClaudeLLM:
         else:
             response = self.client.messages.create(**request)
 
+        USAGE.add(self.model, response.usage)
         if response.stop_reason == "refusal":
             raise ModelError(f"The model declined this request ({self.model}).")
         if response.stop_reason == "max_tokens":

@@ -65,6 +65,8 @@ With an Anthropic API key (`ant auth login`, or set `MEMORY_API_KEY` or `ANTHROP
 ```bash
 python -m memorybot.chat --show                   # chat; shows connections and memory changes
 python -m memorybot.evaluate --scenarios s01 s06 --gaps 10    # small, cheap run
+python -m memorybot.evaluate --mixed scenarios/mixed.yaml --versions A W B C --answer-model claude-sonnet-5-5 --judge-model claude-sonnet-5-5
+                                                  # the harder test: one long chat with 16 details
 ```
 
 How the code works, file by file: [`CODE_GUIDE.md`](CODE_GUIDE.md).

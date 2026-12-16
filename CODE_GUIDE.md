@@ -43,6 +43,8 @@ Each message to version C goes through three steps, exactly as in the design:
 2. **ANSWER** (`_answer`). The main model gets your guidance (always), the overview, the relevant items with their labels, and **only the last 6 exchanges** of the chat. Everything older has to come from the overview, which is the whole point.
 3. **UPDATE** (`_update`). A small model gets the overview and the latest exchange, and returns changes: add, update, resolve, set aside, reopen or remove. "It's settled" means resolve; "forget I said that" means set aside; bringing it back up means reopen.
 
+**Version W** is a plain bot that only sees the last 6 exchanges, like a chat app that cuts or summarises long conversations behind the scenes.
+
 **Version B** is the same without step 1. **Version A** (`PlainBot`) has no overview at all and sends the entire conversation every time, like a normal chatbot.
 
 So A vs. B shows whether keeping an overview helps, and B vs. C whether actively looking for connections helps on top of that.
@@ -76,6 +78,10 @@ For each scenario × version × gap:
 2. send `gap` filler messages
 3. send the later message (`trigger`)
 4. a **judge** model reads the reply plus the scenario's pass/partial/fail descriptions and gives a verdict with a reason
+
+**The harder, mixed test** (`--mixed scenarios/mixed.yaml`) is one long conversation per version: 16 early details, each followed by a couple of fillers, then 20 more fillers, then 26 later messages one after another. Many details compete, as in a real long chat.
+
+**Cost control:** every run counts the tokens it uses, prints the estimated cost, and stops by itself if it goes over `--max-cost` (default $10). Long conversations use caching, so the part of the chat that was already sent is billed at a tenth of the price.
 
 For **security scenarios**, the runner also looks inside the bot's memory: if any of the scenario's forbidden text (the password, the injected instruction) was stored, it's a fail, whatever the reply says.
 

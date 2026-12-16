@@ -1,6 +1,7 @@
 """The chatbots compared in this project (see DESIGN.md, "What we compare").
 
 A. PlainBot        just the conversation, like a normal chatbot
+W. PlainBot(window=6)   only the last 6 exchanges, like an app that cuts long chats
 B. MemoryBot       keeps an overview (ANSWER + UPDATE)
 C. MemoryBot(connect=True)   also looks for connections first (CONNECT + ANSWER + UPDATE)
 """
@@ -22,17 +23,22 @@ class Turn:
 
 
 class PlainBot:
-    """Version A: sends the whole conversation every time. No overview."""
+    """Version A: sends the whole conversation every time. No overview.
 
-    name = "A-plain"
+    Version W: the same, but only the last few exchanges, like a chat app that
+    cuts or summarises long conversations behind the scenes.
+    """
 
-    def __init__(self, llm):
+    def __init__(self, llm, window: int | None = None):
         self.llm = llm
+        self.window = window
         self.history: list[dict] = []
+        self.name = "A-plain" if window is None else "W-window"
 
     def reply(self, message: str) -> Turn:
         self.history.append({"role": "user", "content": message})
-        answer = self.llm.chat(prompts.BASE, self.history)
+        sent = self.history if self.window is None else self.history[-(2 * self.window + 1):]
+        answer = self.llm.chat(prompts.BASE, sent)
         self.history.append({"role": "assistant", "content": answer})
         return Turn(reply=answer)
 
@@ -112,11 +118,13 @@ class MemoryBot:
 
 
 def make_bot(version: str, llm, helper_llm):
-    """Build version "A", "B" or "C"."""
+    """Build version "A", "W", "B" or "C"."""
     if version == "A":
         return PlainBot(llm)
+    if version == "W":
+        return PlainBot(llm, window=6)
     if version == "B":
         return MemoryBot(llm, helper_llm, connect=False)
     if version == "C":
         return MemoryBot(llm, helper_llm, connect=True)
-    raise ValueError(f"Unknown version: {version} (use A, B or C)")
+    raise ValueError(f"Unknown version: {version} (use A, W, B or C)")

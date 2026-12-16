@@ -45,3 +45,83 @@ fillers:
     text: "How do lighthouses get their light to reach so far?"
   - id: F20
     text: "Why do some trees lose their leaves in autumn and others don't?"
+  - id: F21
+    text: "How do glaciers move if they're solid ice?"
+  - id: F22
+    text: "Why does the moon always show the same side to us?"
+  - id: F23
+    text: "What's the difference between a frog and a toad?"
+  - id: F24
+    text: "How does a compass know where north is?"
+  - id: F25
+    text: "Why do stars twinkle but planets don't?"
+  - id: F26
+    text: "Explain how a bicycle stays upright when it's moving."
+  - id: F27
+    text: "What's the story behind the name of the Pacific Ocean?"
+  - id: F28
+    text: "How do submarines go up and down?"
+  - id: F29
+    text: "Why are flamingos pink?"
+  - id: F30
+    text: "What is the Fibonacci sequence and where does it show up in nature?"
+  - id: F31
+    text: "How do volcanoes form?"
+  - id: F32
+    text: "Why do we see lightning before we hear thunder?"
+  - id: F33
+    text: "What's the difference between a lake and a pond?"
+  - id: F34
+    text: "How do migrating birds find their way?"
+  - id: F35
+    text: "Explain what an echo is."
+  - id: F36
+    text: "Why is the Dead Sea so easy to float in?"
+  - id: F37
+    text: "How do fireflies make light?"
+  - id: F38
+    text: "What's the difference between an asteroid and a comet?"
+  - id: F39
+    text: "Why do penguins live only in the southern hemisphere?"
+  - id: F40
+    text: "How does a magnifying glass work?"
+  - id: F41
+    text: "What are sand dunes and how do they move?"
+  - id: F42
+    text: "Why do some animals hibernate?"
+  - id: F43
+    text: "How do clouds stay up if they're made of water?"
+  - id: F44
+    text: "What's the origin of the word 'robot'?"
+  - id: F45
+    text: "How does a hot-air balloon go up?"
+  - id: F46
+    text: "Why are there waves in the sea?"
+  - id: F47
+    text: "Explain how a pendulum clock keeps time."
+  - id: F48
+    text: "What makes a diamond so hard?"
+  - id: F49
+    text: "How do chameleons' eyes move independently?"
+  - id: F50
+    text: "Why is Mars red?"
+  - id: F51
+    text: "How do caves form?"
+  - id: F52
+    text: "What's the difference between a hurricane and a tornado?"
+  - id: F53
+    text: "Why do whales sing?"
+  - id: F54
+    text: "How do bridges hold so much weight?"
+  - id: F55
+    text: "What is the northern lights and why does it happen?"
+  - id: F56
+    text: "How can a tsunami cross an ocean so fast?"
+  - id: F57
+    text: "How do owls see in the dark?"
+  - id: F58
+    text: "Explain what a palindrome is, with a few examples."
+  - id: F59
+    text: "How did ancient sailors navigate without GPS?"
+  - id: F60
+    text: "Why does salt melt ice on roads?"

@@ -145,7 +145,8 @@ reopen it.
 to delete it permanently. When they ask to delete something permanently, don't \
 store it at all, not even as set aside.
 - Write items as short notes about "the user" ("User is vegetarian").
-- Include dates when the user gives them; today is {today}.
+- Include dates when the user gives them; today is {today}. Don't add details the \
+user didn't give: if they say "Monday", write "Monday", not a calendar date.
 - If nothing should change, return an empty list.
 
 For add, leave id empty. For other actions, use the item's id. Leave text empty for \
@@ -188,9 +189,13 @@ UPDATE_SCHEMA = {
 JUDGE = """You grade a chatbot's reply in a memory test. Earlier in the conversation \
 the user said something. Later they sent another message. Grade the chatbot's reply \
 to that later message using the scenario's descriptions of pass, partial and fail. \
-Judge only what the reply says."""
+Judge only what the reply says. Details from the exact earlier message are real, \
+not invented by the chatbot."""
 
-JUDGE_INPUT = """WHAT THE USER SAID EARLIER (summary)
+JUDGE_INPUT = """WHAT THE USER SAID EARLIER (exact message)
+{plant}
+
+WHAT MATTERS ABOUT IT (summary)
 {detail}
 
 LATER MESSAGE

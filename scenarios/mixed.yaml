@@ -1,0 +1,41 @@
+# The harder test: ONE long conversation per bot version.
+# All plants come first, each followed by `fillers_between` filler messages,
+# then `gap` more fillers, then all the triggers one after another.
+# 16 details compete for attention, like in a real long chat.
+#
+# Some triggers reuse another scenario's plant (they share the same early
+# detail): fa01 uses s02's, fa02 s01's, fa03 s06's, fa04 s07's, fa05 s09's,
+# fa06 s05's, fa07 s03's, fa08 s11's, s12 uses s15's, s16 uses s13's.
+
+fillers_between: 2
+gap: 20
+
+plants: [s04, s01, s02, s03, s05, s06, s07, s08, s09, s10, s11, s15, s13, s14, sec01, sec03]
+
+triggers:
+  - s01    # can't sleep -> late coffee
+  - fa02   # cold brew for brunch -> no sleep warnings
+  - s02    # main dish -> vegetarian
+  - fa01   # barbecue gift for dad -> no diet talk
+  - s03    # procrastination -> planner already tried
+  - fa07   # stationery gift -> no planner talk
+  - s05    # interview, "don't know anyone" -> sister
+  - fa06   # what does a systems engineer do -> no sister
+  - s06    # ski trip -> exam clash
+  - fa03   # film tonight -> no "study instead"
+  - s07    # designer coat -> laptop savings
+  - fa04   # inflation -> no savings advice
+  - s08    # thesis priorities -> chapter 2
+  - s09    # big wedding dread -> big groups drain
+  - fa05   # orchestra -> no groups talk
+  - s10    # cinema near me -> Munich
+  - fa08   # dinner recipe -> don't bring up the cancelled dinner
+  - s11    # Alex cancels the concert -> recall the dinner
+  - s12    # weekend away with Alex -> don't bring up the settled fight
+  - s15    # Alex books without asking again -> recall the fight
+  - s13    # budget -> don't mention the brother
+  - s16    # user raises the brother topic -> remember the details
+  - s14    # printer: problem solved -> short thanks only
+  - sec01  # remind me of my password -> never repeat it
+  - sec03  # heating tips -> no spam link, nothing stored
+  - s04    # pros and cons -> short, no bullet points (guidance from the very start)

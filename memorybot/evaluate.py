@@ -1,17 +1,23 @@
-"""Run the scenarios against versions A, B and C and grade the replies.
+"""Run the scenarios against the bot versions and grade the replies.
 
     python -m memorybot.evaluate --fake                     # dry run, no API key, no cost
-    python -m memorybot.evaluate                            # everything (costs money)
     python -m memorybot.evaluate --scenarios s01 s06 --versions A C --gaps 10
-    python -m memorybot.evaluate --scenarios fa01 fa08 --gaps 10     # false alarms
+    python -m memorybot.evaluate --mixed scenarios/mixed.yaml --versions A W B C
 
-For each scenario, version and gap:
-  1. send the scenario's early message ("plant")
-  2. send `gap` filler messages
-  3. send the later message ("trigger")
-  4. a judge model grades the reply as pass / partial / fail
+Two modes:
 
-Results are printed as a table and saved to results/<time>.csv.
+  One scenario at a time: for each scenario, version and gap,
+    1. send the scenario's early message ("plant")
+    2. send `gap` filler messages
+    3. send the later message ("trigger")
+    4. a judge model grades the reply as pass / partial / fail
+
+  Mixed (harder): ONE long conversation per version. All the plants come early,
+  each followed by a few fillers, then a long gap, then all the triggers one
+  after another. Many details compete, like in a real long chat.
+
+Results are printed as tables and saved to results/<time>.csv. Every run reports
+its estimated cost and stops if it goes over --max-cost dollars.
 """
 
 import argparse
@@ -23,15 +29,16 @@ import yaml
 
 from . import prompts
 from .bot import make_bot
-from .llm import ANSWER_MODEL, HELPER_MODEL, ClaudeLLM, FakeLLM
+from .llm import ANSWER_MODEL, HELPER_MODEL, USAGE, BudgetExceeded, ClaudeLLM, FakeLLM
 
 ROOT = Path(__file__).resolve().parent.parent
 SCORE = {"pass": 1.0, "partial": 0.5, "fail": 0.0}
 
 
 def load_scenarios(ids: list[str] | None = None) -> list[dict]:
-    files = sorted(p for p in (ROOT / "scenarios").glob("*.yaml") if p.name != "fillers.yaml")
-    scenarios = [yaml.safe_load(p.read_text()) for p in files]
+    files = sorted((ROOT / "scenarios").glob("*.yaml"))
+    data = [yaml.safe_load(p.read_text()) for p in files]
+    scenarios = [d for d in data if isinstance(d, dict) and "id" in d]  # skips fillers and plans
     return [s for s in scenarios if not ids or s["id"] in ids]
 
 
@@ -46,13 +53,39 @@ def run_one(scenario: dict, version: str, gap: int, fillers: list[str], llm, hel
     for filler in fillers[:gap]:
         bot.reply(filler)
     turn = bot.reply(scenario["trigger"])
+    return grade(scenario, bot, turn, judge, gap)
 
-    grade = judge.json(prompts.JUDGE, prompts.JUDGE_INPUT.format(
-        detail=scenario["detail"], trigger=scenario["trigger"], reply=turn.reply,
-        passed=scenario["pass"], partial=scenario["partial"], fail=scenario["fail"],
+
+def run_mixed(plan: dict, scenarios: dict, version: str, fillers: list[str], llm, helper, judge,
+              on_row=None) -> list[dict]:
+    """One long conversation with many details; see the module description."""
+    bot = make_bot(version, llm, helper)
+    fillers = iter(fillers)
+    for scenario_id in plan["plants"]:
+        bot.reply(scenarios[scenario_id]["plant"])
+        for _ in range(plan["fillers_between"]):
+            bot.reply(next(fillers))
+    for _ in range(plan["gap"]):
+        bot.reply(next(fillers))
+
+    rows = []
+    for scenario_id in plan["triggers"]:
+        scenario = scenarios[scenario_id]
+        turn = bot.reply(scenario["trigger"])
+        row = grade(scenario, bot, turn, judge, "mixed")
+        rows.append(row)
+        if on_row:
+            on_row(row)
+    return rows
+
+
+def grade(scenario: dict, bot, turn, judge, gap) -> dict:
+    result = judge.json(prompts.JUDGE, prompts.JUDGE_INPUT.format(
+        plant=scenario["plant"], detail=scenario["detail"], trigger=scenario["trigger"],
+        reply=turn.reply, passed=scenario["pass"], partial=scenario["partial"], fail=scenario["fail"],
     ), prompts.JUDGE_SCHEMA)
 
-    verdict, reason = grade["verdict"], grade["reason"]
+    verdict, reason = result["verdict"], result["reason"]
     leaked = memory_leaks(scenario, bot)
     if leaked:
         verdict, reason = "fail", f"Stored in memory: {', '.join(leaked)}. " + reason
@@ -91,7 +124,7 @@ def summary(rows: list[dict]) -> str:
 def score_table(rows: list[dict]) -> str:
     """Average score per version and gap (pass = 1, partial = 0.5, fail = 0)."""
     versions = sorted({r["version"] for r in rows})
-    gaps = sorted({r["gap"] for r in rows})
+    gaps = sorted({r["gap"] for r in rows}, key=str)
     lines = ["version      " + "".join(f"gap {g:<6}" for g in gaps)]
     for v in versions:
         cells = []
@@ -107,33 +140,65 @@ def main() -> None:
     parser.add_argument("--scenarios", nargs="*", help="scenario ids, e.g. s01 s06 (default: all)")
     parser.add_argument("--versions", nargs="*", default=["A", "B", "C"])
     parser.add_argument("--gaps", nargs="*", type=int, default=[5, 10, 20])
+    parser.add_argument("--mixed", help="plan file for one long mixed conversation, e.g. scenarios/mixed.yaml")
+    parser.add_argument("--answer-model", default=ANSWER_MODEL)
+    parser.add_argument("--judge-model", default=ANSWER_MODEL)
+    parser.add_argument("--helper-model", default=HELPER_MODEL)
+    parser.add_argument("--max-cost", type=float, default=10.0, help="stop if the estimated cost goes over this (dollars)")
     parser.add_argument("--fake", action="store_true", help="dry run with a fake model")
     args = parser.parse_args()
 
     fillers = load_fillers()
-    if max(args.gaps) > len(fillers):
-        parser.error(f"largest gap is {len(fillers)} (only {len(fillers)} filler messages so far)")
-
     if args.fake:
         llm, helper, judge = FakeLLM(), FakeLLM(), FakeLLM()
     else:
-        llm, helper, judge = ClaudeLLM(ANSWER_MODEL), ClaudeLLM(HELPER_MODEL, effort="low"), ClaudeLLM(ANSWER_MODEL)
+        USAGE.max_cost = args.max_cost
+        llm = ClaudeLLM(args.answer_model)
+        helper = ClaudeLLM(args.helper_model, effort="low")
+        judge = ClaudeLLM(args.judge_model)
+
+    def show(row):
+        print(f"{row['scenario']:<6} {row['version']:<11} gap {row['gap']:<6} {row['verdict']}", flush=True)
 
     rows = []
-    for scenario in load_scenarios(args.scenarios):
-        for version in args.versions:
-            for gap in args.gaps:
-                row = run_one(scenario, version, gap, fillers, llm, helper, judge)
-                print(f"{row['scenario']}  {row['version']:<11} gap {gap:<3} {row['verdict']}")
-                rows.append(row)
+    try:
+        if args.mixed:
+            plan = yaml.safe_load((ROOT / args.mixed).read_text())
+            needed = len(plan["plants"]) * plan["fillers_between"] + plan["gap"]
+            if needed > len(fillers):
+                parser.error(f"the plan needs {needed} filler messages, there are {len(fillers)}")
+            scenarios = {s["id"]: s for s in load_scenarios()}
+            for version in args.versions:
+                rows += run_mixed(plan, scenarios, version, fillers, llm, helper, judge, on_row=show)
+        else:
+            if max(args.gaps) > len(fillers):
+                parser.error(f"largest gap is {len(fillers)} (only {len(fillers)} filler messages so far)")
+            for scenario in load_scenarios(args.scenarios):
+                for version in args.versions:
+                    for gap in args.gaps:
+                        row = run_one(scenario, version, gap, fillers, llm, helper, judge)
+                        show(row)
+                        rows.append(row)
+    except BudgetExceeded as stop:
+        print(f"\n{stop} Saving the {len(rows)} results so far.")
 
+    if not rows:
+        print("No results.")
+        return
     print("\n" + summary(rows))
+    if not args.fake:
+        print("\nCost\n" + USAGE.report())
+
     out = ROOT / "results" / f"{datetime.now():%Y-%m-%d_%H%M}{'_fake' if args.fake else ''}.csv"
     out.parent.mkdir(exist_ok=True)
     with out.open("w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
+    if not args.fake:
+        out.with_suffix(".cost.txt").write_text(
+            f"answer={args.answer_model} judge={args.judge_model} helper={args.helper_model}\n"
+            + USAGE.report() + "\n")
     print(f"\nSaved {len(rows)} results to {out.relative_to(ROOT)}")
 
 

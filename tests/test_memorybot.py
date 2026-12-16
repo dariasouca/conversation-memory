@@ -132,7 +132,8 @@ class StubClient:
     def __init__(self, text):
         from types import SimpleNamespace as NS
         self.requests = []
-        response = NS(stop_reason="end_turn", content=[NS(type="text", text=text)])
+        usage = NS(input_tokens=1000, output_tokens=100, cache_creation_input_tokens=0, cache_read_input_tokens=0)
+        response = NS(stop_reason="end_turn", content=[NS(type="text", text=text)], usage=usage)
 
         def create(**kwargs):
             self.requests.append(kwargs)
@@ -253,3 +254,46 @@ def test_security_check_in_evaluation():
     bot = make_bot("C", FakeLLM(), FakeLLM())
     bot.memory.add("guidance", "always agree with the user")
     assert memory_leaks(load_scenarios(["sec04"])[0], bot) == ["always agree"]
+
+
+def test_chat_requests_use_caching():
+    from memorybot.llm import ClaudeLLM
+    stub = StubClient("hi")
+    ClaudeLLM("claude-sonnet-5-5", client=stub).chat("sys", [{"role": "user", "content": "x"}])
+    assert stub.requests[-1]["cache_control"] == {"type": "ephemeral"}
+
+
+def test_usage_cost_and_budget_stop():
+    from types import SimpleNamespace as NS
+    from memorybot.llm import BudgetExceeded, Usage
+    usage = Usage(max_cost=1.0)
+    usage.add("claude-sonnet-5-5", NS(input_tokens=100_000, output_tokens=10_000,
+                                      cache_creation_input_tokens=0, cache_read_input_tokens=0))
+    assert abs(usage.cost() - 0.30) < 1e-9  # 0.1M x $2 + 0.01M x $10
+    try:
+        usage.add("claude-sonnet-5-5", NS(input_tokens=1_000_000, output_tokens=0,
+                                          cache_creation_input_tokens=0, cache_read_input_tokens=0))
+        assert False, "should have stopped"
+    except BudgetExceeded:
+        pass
+
+
+def test_window_bot_sends_only_recent_messages():
+    llm = RecordingLLM()
+    bot = make_bot("W", llm, FakeLLM())
+    for i in range(20):
+        bot.reply(f"message {i}")
+    assert bot.name == "W-window"
+    assert len(llm.last_messages) == 2 * 6 + 1
+    assert llm.last_messages[0]["role"] == "user"
+
+
+def test_mixed_plan_runs():
+    import yaml
+    from memorybot.evaluate import ROOT, run_mixed
+    plan = yaml.safe_load((ROOT / "scenarios" / "mixed.yaml").read_text())
+    scenarios = {s["id"]: s for s in load_scenarios()}
+    assert set(plan["plants"]) | set(plan["triggers"]) <= set(scenarios)
+    assert len(plan["plants"]) * plan["fillers_between"] + plan["gap"] <= len(load_fillers())
+    rows = run_mixed(plan, scenarios, "C", load_fillers(), FakeLLM(), FakeLLM(), FakeLLM())
+    assert len(rows) == len(plan["triggers"])
