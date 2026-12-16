@@ -125,6 +125,21 @@ Safety features in place:
 
 **"Settled means settled" fix:** settled and set-aside memories were taken out of the normal overview and the rules tightened. Re-run of the harder test in [`RESULTS_3.md`](RESULTS_3.md): the settled fight is no longer brought up (s12 now passes in A, B and C), and recall still works when the problem returns or the user raises it again. B is now the best version (97% memory, 100% false alarms). C's connect step still adds unwanted personal asides. Cost $0.33.
 
+**Haiku averages over 4 runs:** after a final round of fixes to B and C, the harder test was run 4 times with Haiku ([`RESULTS_4.md`](RESULTS_4.md), [`RESULTS_5.md`](RESULTS_5.md)). Memory: W 37%, A 77%, B 94%, C 98%. False alarms: B 100%, C 95%. Security: 100% for all four in every run. Cost about $1.07.
+
+**On Opus:** B and C were then run once with Claude Opus 5.5 writing the answers. The CONNECT and UPDATE steps and the judge stayed on Haiku. Details are in [`RESULTS_6.md`](RESULTS_6.md).
+
+| Version | Memory | False alarms | Security | Haiku average (memory / false alarms) |
+|---|---|---|---|---|
+| B, overview | **100%** | **100%** | 100% | 94% / 100% |
+| C, overview + connect | **100%** | 88% | 100% | 98% / 95% |
+
+- B passed all 26 replies, including the two it was weakest on with Haiku: the planner that didn't help, and the similar earlier situation.
+- C remembered everything but made one false alarm. On a cold brew recipe, it suggested half decaf "since late caffeine keeps you awake". Its Haiku connect step had flagged the late coffee, and Opus followed it.
+- No judge corrections were needed.
+- One run only. On Haiku, B's memory score ranged from 88% to 100% between runs.
+- Cost $3.66, almost all of it for the Opus answers.
+
 **Known limits:**
 - The judge is a model and can be wrong, so a sample of its verdicts needs checking by hand.
 - All situations are shown to CONNECT at once. That works for dozens, but years of chats would need a search step.
