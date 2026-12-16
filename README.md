@@ -78,3 +78,7 @@ How the code works, file by file: [`CODE_GUIDE.md`](CODE_GUIDE.md).
 - [ ] First real results
 - [ ] Comparison and improvements
 - [ ] Write-up
+
+---
+
+© 2026 dariasouca. All rights reserved.
