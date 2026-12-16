@@ -82,6 +82,7 @@ How the code works, file by file: [`CODE_GUIDE.md`](CODE_GUIDE.md).
 - [ ] Manual pilot on ChatGPT and Claude
 - [x] Chatbot versions A, B, C and evaluation runner
 - [x] First real results ([`RESULTS.md`](RESULTS.md)): 4 scenarios, all versions passed; cost about $4
+- [x] Harder test ([`RESULTS_2.md`](RESULTS_2.md)): one long mixed chat, Haiku 5.5. The overview (B, C: about 91–94% on memory) fixes what a bot that only sees recent messages loses (W: about 38%), and beat the plain bot with the whole chat (A: about 75%); cost $0.24
 - [ ] Comparison and improvements
 - [ ] Write-up
 

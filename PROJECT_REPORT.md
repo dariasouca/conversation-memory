@@ -121,6 +121,8 @@ Safety features in place:
 
 **First results:** a first small run with a real model (4 scenarios, versions A, B and C, gap 10) is in [`RESULTS.md`](RESULTS.md). All versions passed everything. The overview worked (B and C remembered details they could no longer see directly) and the security protections held. But the plain chatbot also passed, so this small test can't yet show that B or C is better. The run cost about $4, more than expected.
 
+**Harder test:** one long mixed conversation per version (16 details, 26 later messages), all with the small Haiku model, in [`RESULTS_2.md`](RESULTS_2.md). A bot that only sees the last 6 exchanges (W) scored about 38% on memory; the same bot with the overview (B, C) scored about 91–94%, and even beat the plain bot with the whole chat (A, about 75%). The connect step (C) made two false alarms, and "settled" situations stayed the hardest. Cost $0.24.
+
 **Known limits:**
 - The judge is a model and can be wrong, so a sample of its verdicts needs checking by hand.
 - All situations are shown to CONNECT at once. That works for dozens, but years of chats would need a search step.
