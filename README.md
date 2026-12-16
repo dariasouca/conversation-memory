@@ -40,8 +40,10 @@ Most chatbots manage recall at best. This project is about **connection**.
 | Updates | Moved from Berlin to Munich | Recommends places in Berlin |
 | Similar situation | Same thing happened before; talking helped | "Just let it go" |
 | Resolved | A fight, now settled | Brings the fight up again |
-| Forget | "Forget I said that" | Mentions it later |
+| Forget | "Forget I said that" | Brings it up later on its own |
 | Closure | "Problem solved, thanks!" | Keeps troubleshooting, adds doubt |
+| Settled, comes back | The same fight happens again | "That's already resolved" / no link |
+| Set aside, user returns | User raises the "forgotten" topic | Makes the user repeat everything |
 
 All scenarios are invented. No real personal conversations are used.
 
@@ -65,7 +67,7 @@ How the code works, file by file: [`CODE_GUIDE.md`](CODE_GUIDE.md).
 
 ## Status
 
-- [x] First 14 scenarios (incl. resolved, forget, closure)
+- [x] First 16 scenarios (incl. resolved, forget, closure)
 - [x] Chatbot design ([`DESIGN.md`](DESIGN.md))
 - [ ] False-alarm scenarios
 - [ ] Security scenarios (secrets, memory poisoning)

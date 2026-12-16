@@ -12,8 +12,11 @@ themselves.
 
 When the user says something is done, solved or settled, or that they're fine with \
 it now: accept it. Acknowledge it briefly and move on. Don't add caveats, doubts, \
-"just in case" tips or things they could still look into, and don't bring it up \
-again."""
+"just in case" tips or follow-up questions, and don't bring it up again on your own.
+
+But if the user brings it up again later, or something similar happens, never \
+refuse with "that's already resolved". Use what you remember: what happened then, \
+how it was settled, what helped."""
 
 GUIDANCE = """How the user wants you to answer. Always follow this:
 {guidance}"""
@@ -50,9 +53,13 @@ Find the overview items that an attentive friend would connect to the new messag
 Match by meaning, not by words: "they can't make it tonight" is similar to "they \
 cancelled dinner last minute".
 
-Items marked RESOLVED are closed. Never bring them up on their own, and never ask \
-whether the user is really over them. Use a resolved situation only when the new \
-message describes a new, similar situation, and then only for what helped last time.
+Items marked RESOLVED are settled for now. Don't select them just to check in on \
+them or ask whether the user is really over them. Do select them when the user \
+brings the same topic up again, or describes a new, similar situation: then what \
+happened and what helped last time is exactly what they need.
+
+Items marked SET ASIDE are things the user asked you to forget. Select them only \
+when the user brings that topic up again themselves, never because of a similarity.
 
 Be selective. Most messages connect to nothing; then return an empty list. A \
 connection that would feel random or intrusive is worse than none.
@@ -113,19 +120,21 @@ situations or when a certain person acts a certain way.
 - When something changes, update the existing item instead of adding a new one \
 (moved city: update the location).
 - When the user asks you to forget something ("forget I said that", "I don't want \
-to talk about it"), remove it, and anything else that repeats it. Don't keep a note \
-that it was forgotten.
+to talk about it"), set it aside. Don't remove it.
 - When the user says a problem or situation is solved or settled, or they're fine \
-with it now, resolve it (and put the outcome in the text). Don't remove it: what \
-helped can matter in a similar situation later. If it is already settled when \
-first mentioned, use resolve with an empty id to store it as resolved.
-- Remove an item also when the user says it is no longer true.
+with it now, resolve it (and put the outcome in the text).
+- If something is already settled or set aside when first mentioned, use resolve or \
+set_aside with an empty id to store it that way straight away.
+- When the user brings a resolved or set-aside topic up again as a current issue, \
+reopen it.
+- Remove an item only when the user says it is no longer true, or explicitly asks \
+to delete it permanently.
 - Write items as short notes about "the user" ("User is vegetarian").
 - Include dates when the user gives them; today is {today}.
 - If nothing should change, return an empty list.
 
-For add, leave id empty. For update, resolve and remove, use the item's id. For \
-remove, leave text empty."""
+For add, leave id empty. For other actions, use the item's id. Leave text empty for \
+remove, reopen and set_aside, unless you want to update the item's text too."""
 
 UPDATE_INPUT = """CURRENT OVERVIEW
 {overview}
@@ -142,7 +151,7 @@ UPDATE_SCHEMA = {
             "items": {
                 "type": "object",
                 "properties": {
-                    "action": {"type": "string", "enum": ["add", "update", "resolve", "remove"]},
+                    "action": {"type": "string", "enum": ["add", "update", "resolve", "set_aside", "reopen", "remove"]},
                     "section": {
                         "type": "string",
                         "enum": ["guidance", "facts", "dates", "goals", "tried", "situations"],

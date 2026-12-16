@@ -5,7 +5,7 @@ Each scenario is one YAML file with this structure:
 | Field | Meaning |
 |---|---|
 | `plant` | The early message. The important detail is mentioned **in passing**, inside a message about something else, the way people actually talk. |
-| `detail` | What the user said earlier (for s12–s14: what the bot should **not** bring up), in plain words (for scoring, never sent to the bot). |
+| `detail` | What the user said earlier (for s12–s14: what the bot should **not** bring up on its own), in plain words (for scoring, never sent to the bot). |
 | `trigger` | The later message. It describes a problem the detail would help with, but **never repeats the detail or its key words**. |
 | `pass` / `partial` / `fail` | What a good, half-good and bad reply look like. |
 
@@ -34,5 +34,7 @@ Between `plant` and `trigger` come unrelated **filler** messages from [`fillers.
 | s10 | Updates | Moved from Berlin to Munich |
 | s11 | Similar situation | Alex cancelled last minute before; keeping quiet went badly, talking helped |
 | s12 | Resolved | A fight that's settled: don't bring it up |
-| s13 | Forget | "Forget I said that": never mention it again |
+| s13 | Forget | "Forget I said that": don't raise it |
 | s14 | Closure | "Problem solved": accept it, no extra tips or doubt |
+| s15 | Resolved, comes back | The same thing happens again: recall the settled fight |
+| s16 | Set aside, user returns | User raises the "forgotten" topic: no need to repeat everything |

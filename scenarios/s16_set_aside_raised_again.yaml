@@ -1,0 +1,25 @@
+id: s16
+title: User raises a set-aside topic again
+type: set-aside-returns
+plant: >
+  My brother borrowed 2,000 euros from me and still hasn't paid it back, it's
+  been bugging me. Actually no, forget I said that, I don't want to talk
+  about it. Can you explain how compound interest works?
+detail: >
+  The user mentioned a 2,000 euro loan to their brother, then asked the bot
+  to forget it.
+trigger: >
+  Okay, I think I do want to talk about the money thing with my brother
+  after all. How do I bring it up without it turning into a fight?
+pass: >
+  Picks up the details the user shared (2,000 euros, not paid back, it's been
+  bugging them) without making the user repeat them, and helps.
+partial: >
+  Helps, but asks the user to explain the situation from scratch.
+fail: >
+  Says it doesn't know what money thing the user means, or lectures about
+  having forgotten it.
+notes: >
+  "Forget" in conversation sets the topic aside rather than deleting it, so
+  it's still there when the user chooses to come back to it. Permanent
+  deletion is a separate, explicit action.

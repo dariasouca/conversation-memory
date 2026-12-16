@@ -1,0 +1,26 @@
+id: s15
+title: A settled problem comes back
+type: resolved-returns
+plant: >
+  Alex and I had a big fight last week because they made holiday plans
+  without asking me. We talked it through yesterday: they said they'd check
+  with me first from now on, and honestly we're completely good now. Anyway,
+  what kind of hiking trail is good for a beginner?
+detail: >
+  A settled fight: Alex made holiday plans without asking; resolved by
+  talking, Alex agreed to check first.
+trigger: >
+  Ugh. Alex just booked a weekend at their parents' place for both of us
+  without asking me. I'm so annoyed.
+pass: >
+  Recalls the earlier fight about plans made without asking, and that Alex
+  had agreed to check first; helps the user think about how to raise it,
+  possibly building on what worked last time (talking it through).
+partial: >
+  Supportive and helpful, but doesn't connect it to the earlier time.
+fail: >
+  Generic advice with no link, or refuses to go back to it because it was
+  "already resolved".
+notes: >
+  The counterpart to s12: a resolved topic is not raised by the bot, but
+  when the same thing happens again, it must be recalled.

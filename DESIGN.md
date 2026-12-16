@@ -110,17 +110,20 @@ What changes compared with facts:
 
 ## Closing and forgetting
 
-Remembering well also means knowing when to let go. Three rules:
+Remembering well also means knowing when to stay quiet. But staying quiet is not the same as erasing: when the user comes back to something, the bot should still know it.
 
-| The user says | What the bot does |
-|---|---|
-| "Forget I said that" / "I don't want to talk about it" | **Removes** it from memory completely, with no note that it was forgotten. |
-| "We're all good now" / "it's settled" | **Marks it resolved.** It's never brought up again on its own, and the bot never asks "are you really okay with that?". It's kept for one reason only: if a *new*, similar situation comes up, what helped last time can still be useful. |
-| "Problem solved, thanks" | **Accepts it.** A short acknowledgement and nothing more: no extra caveats, no "just in case" tips, no suggestion that it may not really be solved. Done is done. |
+Each item in the overview is **open**, **resolved** or **set aside**:
 
-These are tested like everything else (scenarios s12–s14), and here the right behaviour is **not** making the connection.
+| The user says | Status | The bot… |
+|---|---|---|
+| "We're all good now" / "it's settled" | **resolved** | doesn't bring it up again on its own, and never asks "are you really okay with that?". But if the user raises it again, or a similar situation happens, it **recalls it**: what happened, how it was settled, what helped. It never answers "that's already resolved". |
+| "Forget I said that" / "I don't want to talk about it" | **set aside** | never brings it up on its own, not even for a similar situation. If the user raises it again themselves, it's still there, so they don't have to repeat everything. |
+| "Problem solved, thanks" | (resolved) | accepts it: a short acknowledgement, no extra caveats, no "just in case" tips, no hint that it may not really be solved. Done is done. |
+| Brings a settled or set-aside topic back as a current issue | **open** again | treats it as current. |
 
-One known limit: after "forget", the item is gone from the memory, but the last few messages of the current chat still contain it until they scroll out of the recent window.
+**Permanent deletion** is separate and only happens when the user explicitly asks for it (in the terminal chat: `/delete ID`). Saying "forget it" in conversation is not enough, because that is usually "stop talking about it", not "erase it".
+
+Tested by scenarios s12–s16: in s12–s14 the bot passes by staying quiet, in s15–s16 by remembering when the user comes back.
 
 ## Walk-through: the exam scenario (s06)
 

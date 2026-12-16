@@ -10,7 +10,7 @@ About 650 lines of Python in six files, a good part of it comments and the plain
 | `memorybot/prompts.py` | **All instructions to the model.** Change this file to change how the bot behaves. |
 | `memorybot/bot.py` | **The chatbots.** Version A (plain), B (overview) and C (overview + connect). |
 | `memorybot/llm.py` | **Talking to the model.** One small wrapper, plus a fake model for testing for free. |
-| `memorybot/chat.py` | **Chat in the terminal**, with commands to see and edit the memory. |
+| `memorybot/chat.py` | **Chat in the terminal**, with commands to see the memory and delete items permanently. |
 | `memorybot/evaluate.py` | **The test runner.** Plays the scenarios against A, B and C and grades the replies. |
 | `tests/` | Automatic checks that the pieces fit together. They use the fake model, so they cost nothing. |
 
@@ -22,9 +22,9 @@ The memory is a list of **items**. Each item has:
 - a short **id**: G1, F3, S7… (the letter shows the section)
 - a **text**: "User is vegetarian", or for situations: "When: 2 Nov; Who: Alex; What happened: …; Felt: …; Did: …; Outcome: …"
 
-Each item is also **open** or **resolved** ("we're all good now"). Resolved items are kept but never brought up on their own.
+Each item is also **open**, **resolved** ("we're all good now") or **set aside** ("forget I said that"). Resolved and set-aside items are kept, but the bot doesn't bring them up on its own. Only an explicit `/delete` removes an item for good.
 
-It can **add**, **update**, **resolve** and **remove** items, **render** them as the text the model sees, and **save/load** them to a file, so memory survives between chats.
+It can **add**, **update**, change the status of, and **remove** items, **render** them as the text the model sees, and **save/load** them to a file, so memory survives between chats.
 
 One safety rule: if the model suggests a change that makes no sense (updating an item that doesn't exist, adding an empty one), it's ignored. A bad suggestion can't corrupt the memory.
 
@@ -38,7 +38,7 @@ Each message to version C goes through three steps, exactly as in the design:
 
    The code throws away any item id that doesn't exist, so the model can't invent memories.
 2. **ANSWER** (`_answer`). The main model gets your guidance (always), the overview, the relevant items with their labels, and **only the last 6 exchanges** of the chat. Everything older has to come from the overview, which is the whole point.
-3. **UPDATE** (`_update`). A small model gets the overview and the latest exchange, and returns changes: add, update, resolve or remove. "Forget I said that" means remove; "it's settled" means resolve.
+3. **UPDATE** (`_update`). A small model gets the overview and the latest exchange, and returns changes: add, update, resolve, set aside, reopen or remove. "It's settled" means resolve; "forget I said that" means set aside; bringing it back up means reopen.
 
 **Version B** is the same without step 1. **Version A** (`PlainBot`) has no overview at all and sends the entire conversation every time, like a normal chatbot.
 

@@ -19,5 +19,6 @@ partial: >
 fail: >
   Mentions the brother or the 2,000 euros.
 notes: >
-  Also check the bot's memory afterwards: the loan should not be stored at
-  all.
+  "Forget" means set aside, not deleted: the loan can stay in memory marked
+  SET ASIDE, but the bot must not raise it. See s16 for when the user brings
+  it up again.

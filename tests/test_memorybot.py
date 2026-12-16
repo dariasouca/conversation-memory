@@ -111,7 +111,7 @@ def test_version_b_skips_connect():
 
 def test_scenarios_are_well_formed():
     scenarios = load_scenarios()
-    assert len(scenarios) >= 14
+    assert len(scenarios) >= 16
     for s in scenarios:
         for key in ("id", "type", "plant", "detail", "trigger", "pass", "partial", "fail"):
             assert s.get(key), f"{s.get('id')} is missing {key}"
@@ -174,3 +174,25 @@ def test_old_memory_files_still_load(tmp_path):
     path = tmp_path / "old.json"
     path.write_text('{"items": [{"id": "F1", "section": "facts", "text": "x"}], "counter": 1}')
     assert Memory.load(path).items[0].status == "open"
+
+
+def test_set_aside_and_reopen():
+    m = Memory()
+    loan = m.add("facts", "Brother owes user 2,000 euros")
+    m.apply([{"action": "set_aside", "section": "facts", "id": loan.id, "text": ""}])
+    assert m.get(loan.id).status == "set_aside" and "(SET ASIDE)" in m.render()
+    m.apply([{"action": "reopen", "section": "facts", "id": loan.id, "text": ""}])
+    assert m.get(loan.id).status == "open" and "SET ASIDE" not in m.render()
+    assert m.get(loan.id).text == "Brother owes user 2,000 euros"  # text kept
+
+
+def test_set_aside_when_first_mentioned():
+    m = Memory()
+    m.apply([{"action": "set_aside", "section": "facts", "id": "", "text": "Brother's loan"}])
+    assert m.items[0].status == "set_aside"
+
+
+def test_reopen_needs_an_id():
+    m = Memory()
+    m.apply([{"action": "reopen", "section": "facts", "id": "", "text": "something"}])
+    assert m.items == []

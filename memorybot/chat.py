@@ -6,7 +6,7 @@
 
 Commands while chatting:
     /overview      show what the bot remembers
-    /forget ID     remove one item (e.g. /forget F3)
+    /delete ID     delete one item permanently (e.g. /delete F3)
     /quit          stop
 
 The memory is saved after every message, so the next chat starts with it.
@@ -34,7 +34,7 @@ def main() -> None:
 
     memory = Memory.load(args.memory)
     bot = MemoryBot(llm, helper, memory=memory, connect=not args.no_connect)
-    print(f"Memory: {len(memory.items)} items from {args.memory}. Type /overview, /forget ID or /quit.\n")
+    print(f"Memory: {len(memory.items)} items from {args.memory}. Type /overview, /delete ID or /quit.\n")
 
     while True:
         try:
@@ -48,9 +48,9 @@ def main() -> None:
         if message == "/overview":
             print(memory.render(), "\n")
             continue
-        if message.startswith("/forget "):
+        if message.startswith("/delete "):
             item_id = message.split(maxsplit=1)[1].strip()
-            print("Forgotten.\n" if memory.remove(item_id) else f"No item {item_id}.\n")
+            print("Deleted.\n" if memory.remove(item_id) else f"No item {item_id}.\n")
             memory.save(args.memory)
             continue
 

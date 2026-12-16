@@ -19,12 +19,22 @@ SECTIONS = {
 }
 
 
+# Status -> label shown to the model
+LABELS = {"open": "", "resolved": " (RESOLVED)", "set_aside": " (SET ASIDE)"}
+# Action from the UPDATE step -> status it sets
+STATUS_ACTIONS = {"resolve": "resolved", "set_aside": "set_aside", "reopen": "open"}
+
+
 @dataclass
 class Item:
     id: str
     section: str
     text: str
-    status: str = "open"  # "resolved" = closed: never brought up on its own again
+    # open:      normal
+    # resolved:  "we're all good now": not brought up on its own, but recalled when
+    #            the topic or a similar situation comes back
+    # set_aside: "forget I said that": only used if the user raises it again
+    status: str = "open"
 
 
 @dataclass
@@ -49,7 +59,7 @@ class Memory:
             items = self.section(name)
             if items:
                 lines = "\n".join(
-                    f"  [{item.id}]{' (RESOLVED)' if item.status == 'resolved' else ''} {item.text}"
+                    f"  [{item.id}]{LABELS[item.status]} {item.text}"
                     for item in items)
                 parts.append(f"{heading}\n{lines}")
         return "\n\n".join(parts) if parts else "(empty: nothing remembered yet)"
@@ -71,12 +81,11 @@ class Memory:
         item.text = text
         return True
 
-    def resolve(self, item_id: str, text: str = "") -> bool:
-        """Mark an item as closed ("we're all good now", "problem solved")."""
+    def set_status(self, item_id: str, status: str, text: str = "") -> bool:
         item = self.get(item_id)
         if item is None:
             return False
-        item.status = "resolved"
+        item.status = status
         if text:
             item.text = text
         return True
@@ -98,13 +107,14 @@ class Memory:
                 log.append(f"+ [{item.id}] {text}")
             elif action == "update" and self.update(item_id, text):
                 log.append(f"~ [{item_id}] {text}")
-            elif action == "resolve" and self.resolve(item_id, text):
-                log.append(f"✓ [{item_id}] resolved")
-            elif action == "resolve" and not item_id and change["section"] in SECTIONS and text:
-                # Already settled when first mentioned: store it as resolved straight away.
+            elif action in STATUS_ACTIONS and item_id:
+                if self.set_status(item_id, STATUS_ACTIONS[action], text):
+                    log.append(f"{action} [{item_id}]")
+            elif action in ("resolve", "set_aside") and change["section"] in SECTIONS and text:
+                # Already settled / set aside when first mentioned: store it that way.
                 item = self.add(change["section"], text)
-                item.status = "resolved"
-                log.append(f"✓ [{item.id}] {text} (resolved)")
+                item.status = STATUS_ACTIONS[action]
+                log.append(f"+ [{item.id}] {text} ({item.status})")
             elif action == "remove" and self.remove(item_id):
                 log.append(f"- [{item_id}]")
             # Anything else (unknown id, empty text) is ignored on purpose:
