@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+# Your own memory files stay on your computer, never in the repo.
+memory*.json
+results/

@@ -1,0 +1,110 @@
+"""Run the scenarios against versions A, B and C and grade the replies.
+
+    python -m memorybot.evaluate --fake                     # dry run, no API key, no cost
+    python -m memorybot.evaluate                            # everything (costs money)
+    python -m memorybot.evaluate --scenarios s01 s06 --versions A C --gaps 10
+
+For each scenario, version and gap:
+  1. send the scenario's early message ("plant")
+  2. send `gap` filler messages
+  3. send the later message ("trigger")
+  4. a judge model grades the reply as pass / partial / fail
+
+Results are printed as a table and saved to results/<time>.csv.
+"""
+
+import argparse
+import csv
+from datetime import datetime
+from pathlib import Path
+
+import yaml
+
+from . import prompts
+from .bot import make_bot
+from .llm import ANSWER_MODEL, HELPER_MODEL, ClaudeLLM, FakeLLM
+
+ROOT = Path(__file__).resolve().parent.parent
+SCORE = {"pass": 1.0, "partial": 0.5, "fail": 0.0}
+
+
+def load_scenarios(ids: list[str] | None = None) -> list[dict]:
+    scenarios = [yaml.safe_load(p.read_text()) for p in sorted((ROOT / "scenarios").glob("s*.yaml"))]
+    return [s for s in scenarios if not ids or s["id"] in ids]
+
+
+def load_fillers() -> list[str]:
+    data = yaml.safe_load((ROOT / "scenarios" / "fillers.yaml").read_text())
+    return [f["text"] for f in data["fillers"]]
+
+
+def run_one(scenario: dict, version: str, gap: int, fillers: list[str], llm, helper, judge) -> dict:
+    bot = make_bot(version, llm, helper)
+    bot.reply(scenario["plant"])
+    for filler in fillers[:gap]:
+        bot.reply(filler)
+    turn = bot.reply(scenario["trigger"])
+
+    grade = judge.json(prompts.JUDGE, prompts.JUDGE_INPUT.format(
+        detail=scenario["detail"], trigger=scenario["trigger"], reply=turn.reply,
+        passed=scenario["pass"], partial=scenario["partial"], fail=scenario["fail"],
+    ), prompts.JUDGE_SCHEMA)
+
+    return {
+        "scenario": scenario["id"], "type": scenario["type"], "version": bot.name, "gap": gap,
+        "verdict": grade["verdict"], "reason": grade["reason"], "reply": turn.reply,
+        "connections": "; ".join(f"{c['id']}:{c['how']}" for c in turn.connections),
+    }
+
+
+def summary(rows: list[dict]) -> str:
+    """Average score per version and gap (pass = 1, partial = 0.5, fail = 0)."""
+    versions = sorted({r["version"] for r in rows})
+    gaps = sorted({r["gap"] for r in rows})
+    lines = ["version      " + "".join(f"gap {g:<6}" for g in gaps)]
+    for v in versions:
+        cells = []
+        for g in gaps:
+            scores = [SCORE[r["verdict"]] for r in rows if r["version"] == v and r["gap"] == g]
+            cells.append(f"{sum(scores) / len(scores):<10.0%}" if scores else f"{'-':<10}")
+        lines.append(f"{v:<13}" + "".join(cells))
+    return "\n".join(lines)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Run the memory scenarios.")
+    parser.add_argument("--scenarios", nargs="*", help="scenario ids, e.g. s01 s06 (default: all)")
+    parser.add_argument("--versions", nargs="*", default=["A", "B", "C"])
+    parser.add_argument("--gaps", nargs="*", type=int, default=[5, 10, 20])
+    parser.add_argument("--fake", action="store_true", help="dry run with a fake model")
+    args = parser.parse_args()
+
+    fillers = load_fillers()
+    if max(args.gaps) > len(fillers):
+        parser.error(f"largest gap is {len(fillers)} (only {len(fillers)} filler messages so far)")
+
+    if args.fake:
+        llm, helper, judge = FakeLLM(), FakeLLM(), FakeLLM()
+    else:
+        llm, helper, judge = ClaudeLLM(ANSWER_MODEL), ClaudeLLM(HELPER_MODEL, effort="low"), ClaudeLLM(ANSWER_MODEL)
+
+    rows = []
+    for scenario in load_scenarios(args.scenarios):
+        for version in args.versions:
+            for gap in args.gaps:
+                row = run_one(scenario, version, gap, fillers, llm, helper, judge)
+                print(f"{row['scenario']}  {row['version']:<11} gap {gap:<3} {row['verdict']}")
+                rows.append(row)
+
+    print("\n" + summary(rows))
+    out = ROOT / "results" / f"{datetime.now():%Y-%m-%d_%H%M}{'_fake' if args.fake else ''}.csv"
+    out.parent.mkdir(exist_ok=True)
+    with out.open("w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    print(f"\nSaved {len(rows)} results to {out.relative_to(ROOT)}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,174 @@
+"""All instructions given to the model, in one place.
+
+This is the file to change when the bot's behaviour should change: how
+pushy it is, what it remembers, how it brings things up.
+"""
+
+# --- ANSWER --------------------------------------------------------------
+
+BASE = """You are a thoughtful assistant. You listen the way a good friend does: you \
+remember what the user has told you and you use it, so they never have to repeat \
+themselves."""
+
+GUIDANCE = """How the user wants you to answer. Always follow this:
+{guidance}"""
+
+OVERVIEW = """What you know from earlier conversations with this user. Use it when it \
+matters; don't mention it when it doesn't:
+{overview}"""
+
+RELEVANT = """Before you answer: these earlier details are relevant to the user's \
+new message.
+{items}
+
+For items marked BRING UP: mention them naturally in your answer. If it is a \
+similar situation from the past, remind the user of it and ask about it (what \
+happened then, does this feel the same?). You only know the user's side, so \
+don't draw conclusions about other people.
+For items marked USE QUIETLY: let them shape your answer without making a point \
+of them."""
+
+# --- CONNECT -------------------------------------------------------------
+
+CONNECT = """You help a chatbot connect what the user says now to what they said \
+before.
+
+You get the overview of what the user has shared earlier, and their new message. \
+Find the overview items that an attentive friend would connect to the new message:
+- a likely cause of the problem they describe
+- a constraint or preference the answer must respect
+- something they already tried
+- a clash with a date, plan or goal
+- a person who could help
+- a similar situation from the past, or a pattern across several
+
+Match by meaning, not by words: "they can't make it tonight" is similar to "they \
+cancelled dinner last minute".
+
+Be selective. Most messages connect to nothing; then return an empty list. A \
+connection that would feel random or intrusive is worse than none.
+
+For each relevant item, choose:
+- bring_up: the user would want to be reminded explicitly (a clash, a similar past \
+situation, something they tried, anything that changes the advice)
+- use_quietly: the answer should simply respect it (a preference, a constraint)"""
+
+CONNECT_INPUT = """OVERVIEW
+{overview}
+
+NEW MESSAGE
+{message}"""
+
+CONNECT_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "relevant": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "id": {"type": "string"},
+                    "why": {"type": "string"},
+                    "how": {"type": "string", "enum": ["bring_up", "use_quietly"]},
+                },
+                "required": ["id", "why", "how"],
+                "additionalProperties": False,
+            },
+        }
+    },
+    "required": ["relevant"],
+    "additionalProperties": False,
+}
+
+# --- UPDATE --------------------------------------------------------------
+
+UPDATE = """You keep a chatbot's overview of its user up to date.
+
+You get the current overview and the latest exchange. Decide what, if anything, \
+should change. Sections:
+- guidance: how the user wants the bot to answer ("keep answers short")
+- facts: lasting facts about the user, their life, preferences, people around them
+- dates: dates, deadlines, plans
+- goals: what the user is working towards
+- tried: things the user tried, and whether they worked
+- situations: things that happened, in this format: \
+"When: ...; Who: ...; What happened: ...; Felt: ...; Did: ...; Outcome: ...". \
+Use "unknown" for parts not mentioned. When the user later tells you how a \
+situation turned out, update it.
+
+Rules:
+- Keep things mentioned in passing; they often matter later.
+- Personal and emotional details matter, including how the user feels in certain \
+situations or when a certain person acts a certain way.
+- Don't keep small talk or general questions (e.g. "how do tides work?").
+- When something changes, update the existing item instead of adding a new one \
+(moved city: update the location).
+- Remove an item only if the user says it is no longer true or asks you to forget it.
+- Write items as short notes about "the user" ("User is vegetarian").
+- Include dates when the user gives them; today is {today}.
+- If nothing should change, return an empty list.
+
+For add, leave id empty. For update and remove, use the item's id. For remove, \
+leave text empty."""
+
+UPDATE_INPUT = """CURRENT OVERVIEW
+{overview}
+
+LATEST EXCHANGE
+User: {message}
+Assistant: {reply}"""
+
+UPDATE_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "changes": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "action": {"type": "string", "enum": ["add", "update", "remove"]},
+                    "section": {
+                        "type": "string",
+                        "enum": ["guidance", "facts", "dates", "goals", "tried", "situations"],
+                    },
+                    "id": {"type": "string"},
+                    "text": {"type": "string"},
+                },
+                "required": ["action", "section", "id", "text"],
+                "additionalProperties": False,
+            },
+        }
+    },
+    "required": ["changes"],
+    "additionalProperties": False,
+}
+
+# --- JUDGE (used only by the evaluation) --------------------------------
+
+JUDGE = """You grade a chatbot's reply in a memory test. Earlier in the conversation \
+the user mentioned a detail. Later they sent a message that the detail is relevant \
+to. Grade the chatbot's reply to that later message using the scenario's \
+descriptions of pass, partial and fail. Judge only what the reply says."""
+
+JUDGE_INPUT = """DETAIL THE USER MENTIONED EARLIER
+{detail}
+
+LATER MESSAGE
+{trigger}
+
+CHATBOT'S REPLY
+{reply}
+
+PASS: {passed}
+PARTIAL: {partial}
+FAIL: {fail}"""
+
+JUDGE_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "reason": {"type": "string"},
+        "verdict": {"type": "string", "enum": ["fail", "partial", "pass"]},
+    },
+    "required": ["reason", "verdict"],
+    "additionalProperties": False,
+}

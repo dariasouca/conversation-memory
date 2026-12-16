@@ -1,0 +1,82 @@
+# How the code works
+
+About 450 lines of Python in five files. This guide explains each one in plain words, so you can explain the project without reading the code line by line.
+
+## The files
+
+| File | What it does |
+|---|---|
+| `memorybot/memory.py` | **The overview.** Stores what the bot remembers, in sections, with an id per item. |
+| `memorybot/prompts.py` | **All instructions to the model.** Change this file to change how the bot behaves. |
+| `memorybot/bot.py` | **The chatbots.** Version A (plain), B (overview) and C (overview + connect). |
+| `memorybot/llm.py` | **Talking to the model.** One small wrapper, plus a fake model for testing for free. |
+| `memorybot/chat.py` | **Chat in the terminal**, with commands to see and edit the memory. |
+| `memorybot/evaluate.py` | **The test runner.** Plays the scenarios against A, B and C and grades the replies. |
+| `tests/` | Automatic checks that the pieces fit together. They use the fake model, so they cost nothing. |
+
+## memory.py: the overview
+
+The memory is a list of **items**. Each item has:
+
+- a **section**: guidance, facts, dates, goals, tried or situations
+- a short **id**: G1, F3, S7… (the letter shows the section)
+- a **text**: "User is vegetarian", or for situations: "When: 2 Nov; Who: Alex; What happened: …; Felt: …; Did: …; Outcome: …"
+
+It can **add**, **update** and **remove** items, **render** them as the text the model sees, and **save/load** them to a file, so memory survives between chats.
+
+One safety rule: if the model suggests a change that makes no sense (updating an item that doesn't exist, adding an empty one), it's ignored. A bad suggestion can't corrupt the memory.
+
+## bot.py: the three steps
+
+Each message to version C goes through three steps, exactly as in the design:
+
+1. **CONNECT** (`_connect`). A small model gets the overview and the new message and returns the relevant items. For each one it says **why**, and **how** to use it:
+   - `bring_up`: mention it ("your exam is on the 14th")
+   - `use_quietly`: just respect it (suggest a vegetarian dish without making a point of it)
+
+   The code throws away any item id that doesn't exist, so the model can't invent memories.
+2. **ANSWER** (`_answer`). The main model gets your guidance (always), the overview, the relevant items with their labels, and **only the last 6 exchanges** of the chat. Everything older has to come from the overview, which is the whole point.
+3. **UPDATE** (`_update`). A small model gets the overview and the latest exchange, and returns changes: add, update or remove.
+
+**Version B** is the same without step 1. **Version A** (`PlainBot`) has no overview at all and sends the entire conversation every time, like a normal chatbot.
+
+So A vs. B shows whether keeping an overview helps, and B vs. C whether actively looking for connections helps on top of that.
+
+## prompts.py: the instructions
+
+Everything the model is told is here, in plain English. The most important pieces:
+
+- **CONNECT**: what counts as a connection (a cause, a constraint, something already tried, a clash, a person who could help, a similar situation) and the instruction to **be selective**: "most messages connect to nothing".
+- **UPDATE**: what's worth remembering (things mentioned in passing, personal and emotional details) and what isn't (small talk); update instead of duplicating.
+- **RELEVANT**: how to bring things up: naturally, and for past situations, **ask** instead of judging ("you only know the user's side").
+
+This is where your judgment goes. When the bot is too pushy, too quiet or remembers the wrong things, the fix is usually a sentence here, not code.
+
+## llm.py: the model
+
+Two methods: `chat` (a normal reply) and `json` (a reply in a fixed shape, used by CONNECT, UPDATE and the judge). The JSON shape is enforced by the API, so the code never has to guess what the model meant.
+
+Models (can be changed with environment variables):
+
+- answers and judging: Claude Opus 5.5
+- CONNECT and UPDATE: Claude Haiku 5.5, much cheaper, because those are small jobs
+
+`FakeLLM` returns empty but valid answers. That's how the tests and `--fake` runs work without a key.
+
+## evaluate.py: the test
+
+For each scenario × version × gap:
+
+1. send the early message (`plant`)
+2. send `gap` filler messages
+3. send the later message (`trigger`)
+4. a **judge** model reads the reply plus the scenario's pass/partial/fail descriptions and gives a verdict with a reason
+
+Output: a table (pass = 100%, partial = 50%, fail = 0%) per version and gap, and a CSV file with every reply and verdict, so you can read what the bots actually said.
+
+## Known limits (honest list for the write-up)
+
+- **The judge is a model too.** It can be wrong. Read a sample of its verdicts yourself to check.
+- **Situations are all shown to CONNECT at once.** Fine for dozens, not for years of chats; then a search step is needed (in the design).
+- **Only 20 filler messages so far**, so the maximum gap is 20. More fillers are needed for gap 40.
+- **Version A keeps the full chat**, which at these lengths still fits in the model's context. So the test measures whether the plain bot *uses* what it can see, not whether it lost it. That's the more interesting question anyway.

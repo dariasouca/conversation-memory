@@ -42,12 +42,31 @@ Most chatbots manage recall at best. This project is about **connection**.
 
 All scenarios are invented. No real personal conversations are used.
 
+## Running it
+
+```bash
+pip install -r requirements.txt
+python -m pytest                                  # checks, no API key needed
+python -m memorybot.chat --fake                   # try the chat without a key
+python -m memorybot.evaluate --fake               # dry run of the evaluation
+```
+
+With an Anthropic API key (`ant auth login`, or set `ANTHROPIC_API_KEY`):
+
+```bash
+python -m memorybot.chat --show                   # chat; shows connections and memory changes
+python -m memorybot.evaluate --scenarios s01 s06 --gaps 10    # small, cheap run
+```
+
+How the code works, file by file: [`CODE_GUIDE.md`](CODE_GUIDE.md).
+
 ## Status
 
 - [x] First 11 scenarios
 - [x] Chatbot design ([`DESIGN.md`](DESIGN.md))
 - [ ] False-alarm scenarios
 - [ ] Manual pilot on ChatGPT and Claude
-- [ ] Automated runner and scoring
-- [ ] Memory fixes and comparison
+- [x] Chatbot versions A, B, C and evaluation runner
+- [ ] First real results
+- [ ] Comparison and improvements
 - [ ] Write-up

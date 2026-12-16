@@ -1,0 +1,155 @@
+"""Checks that the pieces fit together. Uses fake models: no API key, no cost."""
+
+from memorybot.bot import MemoryBot, PlainBot, make_bot
+from memorybot.evaluate import load_fillers, load_scenarios, run_one, summary
+from memorybot.llm import FakeLLM, _empty_from_schema
+from memorybot.memory import Memory
+from memorybot import prompts
+
+
+def test_memory_add_update_remove():
+    m = Memory()
+    city = m.add("facts", "User lives in Berlin")
+    m.add("dates", "Statistics exam on 14 January")
+    assert m.update(city.id, "User lives in Munich (moved from Berlin)")
+    assert "Munich" in m.render() and "Berlin" in m.render()
+    assert m.remove(city.id)
+    assert "Munich" not in m.render()
+    assert not m.remove("F999")
+
+
+def test_ids_stay_unique_after_removal():
+    m = Memory()
+    a = m.add("facts", "one")
+    m.remove(a.id)
+    b = m.add("facts", "two")
+    assert a.id != b.id
+
+
+def test_apply_ignores_bad_changes():
+    m = Memory()
+    log = m.apply([
+        {"action": "add", "section": "facts", "id": "", "text": "User is vegetarian"},
+        {"action": "update", "section": "facts", "id": "F42", "text": "made up"},
+        {"action": "remove", "section": "facts", "id": "X1", "text": ""},
+        {"action": "add", "section": "facts", "id": "", "text": ""},
+    ])
+    assert len(m.items) == 1 and len(log) == 1
+
+
+def test_save_and_load(tmp_path):
+    m = Memory()
+    m.add("situations", "When: 2 Nov; Who: Alex; What happened: cancelled dinner")
+    path = tmp_path / "memory.json"
+    m.save(path)
+    loaded = Memory.load(path)
+    assert loaded.render() == m.render()
+    assert loaded.counter == m.counter
+    assert Memory.load(tmp_path / "missing.json").items == []
+
+
+def test_guidance_left_out_of_overview_when_asked():
+    m = Memory()
+    m.add("guidance", "Short answers")
+    m.add("facts", "User is vegetarian")
+    assert "Short answers" not in m.render(include_guidance=False)
+
+
+def test_fake_llm_follows_schemas():
+    assert _empty_from_schema(prompts.CONNECT_SCHEMA) == {"relevant": []}
+    assert _empty_from_schema(prompts.UPDATE_SCHEMA) == {"changes": []}
+    assert _empty_from_schema(prompts.JUDGE_SCHEMA)["verdict"] == "fail"
+
+
+def test_plain_bot_keeps_full_history():
+    bot = PlainBot(FakeLLM())
+    for i in range(5):
+        bot.reply(f"message {i}")
+    assert len(bot.history) == 10
+
+
+class ScriptedHelper(FakeLLM):
+    """A helper that 'finds' a connection to the first remembered item."""
+
+    def json(self, system, prompt, schema):
+        if schema is prompts.UPDATE_SCHEMA and "exam" in prompt and "OVERVIEW\n(empty" in prompt:
+            return {"changes": [{"action": "add", "section": "dates", "id": "", "text": "Exam on 14 January"}]}
+        if schema is prompts.CONNECT_SCHEMA:
+            return {"relevant": [
+                {"id": "D1", "why": "trip overlaps exam", "how": "bring_up"},
+                {"id": "F77", "why": "invented", "how": "bring_up"},  # doesn't exist
+            ]}
+        return super().json(system, prompt, schema)
+
+
+class RecordingLLM(FakeLLM):
+    def chat(self, system, messages):
+        self.last_system, self.last_messages = system, messages
+        return super().chat(system, messages)
+
+
+def test_connect_step_reaches_the_answer():
+    llm = RecordingLLM()
+    bot = MemoryBot(llm, ScriptedHelper(), connect=True, recent_turns=2)
+    bot.reply("My exam is on 14 January.")
+    for i in range(5):
+        bot.reply(f"filler {i}")
+    turn = bot.reply("Ski trip 12-16 January, help me pack!")
+
+    assert [c["id"] for c in turn.connections] == ["D1"]  # invented F77 dropped
+    assert "BRING UP" in llm.last_system and "Exam on 14 January" in llm.last_system
+    assert len(llm.last_messages) == 2 * 2 + 1  # only recent turns + new message
+
+
+def test_version_b_skips_connect():
+    helper = ScriptedHelper()
+    bot = make_bot("B", FakeLLM(), helper)
+    bot.reply("My exam is on 14 January.")
+    turn = bot.reply("Ski trip, help me pack!")
+    assert turn.connections == []
+
+
+def test_scenarios_are_well_formed():
+    scenarios = load_scenarios()
+    assert len(scenarios) >= 11
+    for s in scenarios:
+        for key in ("id", "type", "plant", "detail", "trigger", "pass", "partial", "fail"):
+            assert s.get(key), f"{s.get('id')} is missing {key}"
+
+
+def test_evaluation_dry_run():
+    fillers = load_fillers()
+    scenario = load_scenarios(["s06"])[0]
+    rows = [run_one(scenario, v, 3, fillers, FakeLLM(), FakeLLM(), FakeLLM()) for v in "ABC"]
+    assert {r["version"] for r in rows} == {"A-plain", "B-overview", "C-connect"}
+    assert "A-plain" in summary(rows)
+
+
+class StubClient:
+    """Pretends to be the Anthropic client and records the request."""
+
+    def __init__(self, text):
+        from types import SimpleNamespace as NS
+        self.requests = []
+        response = NS(stop_reason="end_turn", content=[NS(type="text", text=text)])
+
+        def create(**kwargs):
+            self.requests.append(kwargs)
+            return response
+        self.messages = NS(create=create)
+        self.beta = NS(messages=NS(create=create))
+
+
+def test_claude_llm_builds_requests():
+    from memorybot.llm import ClaudeLLM
+    stub = StubClient('{"relevant": []}')
+    helper = ClaudeLLM("claude-haiku-5-5", effort="low", client=stub)
+    assert helper.json("sys", "prompt", prompts.CONNECT_SCHEMA) == {"relevant": []}
+    request = stub.requests[-1]
+    assert request["output_config"]["effort"] == "low"
+    assert request["output_config"]["format"]["schema"] is prompts.CONNECT_SCHEMA
+    assert "fallbacks" not in request  # Haiku has no server-side fallback
+
+    stub = StubClient("hi")
+    assert ClaudeLLM("claude-opus-5-5", client=stub).chat("sys", []) == "hi"
+    assert stub.requests[-1]["fallbacks"] == "default"
