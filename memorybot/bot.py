@@ -12,6 +12,9 @@ from datetime import date
 from . import prompts
 from .memory import Memory
 
+MAX_CONNECTIONS = 3  # what CONNECT may pass on per message
+MAX_BRING_UP = 2  # of which explicitly mentioned
+
 
 @dataclass
 class Turn:
@@ -74,17 +77,22 @@ class MemoryBot:
             prompts.CONNECT_SCHEMA,
         )
         # Keep only ids that really exist, so the model can't invent memories.
-        return [c for c in result["relevant"] if self.memory.get(c["id"])]
+        found = [c for c in result["relevant"] if self.memory.get(c["id"])]
+        # Hard limit, in case the model ignores "be selective": at most two
+        # things to bring up and three in total.
+        kept, brought_up = [], 0
+        for c in found:
+            if c["how"] == "bring_up":
+                if brought_up == MAX_BRING_UP:
+                    continue
+                brought_up += 1
+            kept.append(c)
+        return kept[:MAX_CONNECTIONS]
 
     # --- step 2: ANSWER ---------------------------------------------------
 
     def _answer(self, message: str, connections: list[dict]) -> str:
         system = [prompts.BASE]
-
-        guidance = self.memory.section("guidance")
-        if guidance:
-            system.append(prompts.GUIDANCE.format(
-                guidance="\n".join(f"- {g.text}" for g in guidance)))
 
         system.append(prompts.OVERVIEW.format(
             overview=self.memory.render(include_guidance=False, include_closed=False)))
@@ -104,6 +112,12 @@ class MemoryBot:
                 label = "BRING UP" if c["how"] == "bring_up" else "USE QUIETLY"
                 lines.append(f"- [{label}] {self.memory.get(c['id']).text} (why: {c['why']})")
             system.append(prompts.RELEVANT.format(items="\n".join(lines)))
+
+        # The user's answer style goes last, so nothing above can push it aside.
+        guidance = self.memory.section("guidance")
+        if guidance:
+            system.append(prompts.GUIDANCE.format(
+                guidance="\n".join(f"- {g.text}" for g in guidance)))
 
         # Only the last few exchanges; older things live in the overview.
         recent = self.history[-2 * self.recent_turns:] if self.recent_turns else []

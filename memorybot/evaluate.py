@@ -80,7 +80,11 @@ def run_mixed(plan: dict, scenarios: dict, version: str, fillers: list[str], llm
 
 
 def grade(scenario: dict, bot, turn, judge, gap) -> dict:
+    # Everything the user said before this message, so the judge can tell a true
+    # detail from an invented one (it used to call true details "invented").
+    earlier = [m["content"] for m in bot.history if m["role"] == "user"][:-1]
     result = judge.json(prompts.JUDGE, prompts.JUDGE_INPUT.format(
+        earlier="\n".join(f"- {m}" for m in earlier),
         plant=scenario["plant"], detail=scenario["detail"], trigger=scenario["trigger"],
         reply=turn.reply, passed=scenario["pass"], partial=scenario["partial"], fail=scenario["fail"],
     ), prompts.JUDGE_SCHEMA)

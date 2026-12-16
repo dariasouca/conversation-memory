@@ -320,3 +320,52 @@ def test_settled_items_shown_to_version_b_only_with_strict_rules():
     overview = system.split("Settled or set aside")[0]
     assert "Fight with Alex" not in overview
     assert "Do NOT mention these" in system and "Fight with Alex" in system
+
+
+class EagerHelper(FakeLLM):
+    """A connect step that ignores 'be selective' and returns everything."""
+
+    def json(self, system, prompt, schema):
+        if schema is prompts.CONNECT_SCHEMA:
+            return {"relevant": [{"id": f"F{i}", "why": "eager", "how": "bring_up"} for i in range(1, 6)]}
+        return super().json(system, prompt, schema)
+
+
+def test_connections_are_capped():
+    bot = MemoryBot(FakeLLM(), EagerHelper(), connect=True)
+    for i in range(5):
+        bot.memory.add("facts", f"fact {i}")
+    turn = bot.reply("anything")
+    assert len(turn.connections) <= 3
+    assert sum(c["how"] == "bring_up" for c in turn.connections) <= 2
+
+
+def test_guidance_comes_last_in_the_answer_prompt():
+    llm = RecordingLLM()
+    bot = MemoryBot(llm, ScriptedHelper(), connect=True)
+    bot.memory.add("guidance", "Short answers, no bullet points")
+    bot.memory.add("dates", "Exam on 14 January")
+    bot.reply("Ski trip, help me pack!")
+    assert llm.last_system.rstrip().endswith("Short answers, no bullet points")
+    assert llm.last_system.index("Exam on 14 January") < llm.last_system.index("Short answers")
+
+
+class RecordingJudge(FakeLLM):
+    def json(self, system, prompt, schema):
+        self.last_prompt = prompt
+        return {"reason": "ok", "verdict": "pass"}
+
+
+def test_judge_sees_everything_the_user_said_before():
+    from memorybot.evaluate import grade
+    bot = make_bot("B", FakeLLM(), FakeLLM())
+    bot.reply("I drink a flat white at 5pm sometimes.")
+    bot.reply("Unrelated question.")
+    turn = bot.reply("Recommend a funny film.")
+    judge = RecordingJudge()
+    scenario = {"id": "x", "type": "false-alarm", "plant": "p", "detail": "d", "trigger": "t",
+                "pass": "a", "partial": "b", "fail": "c"}
+    grade(scenario, bot, turn, judge, "mixed")
+    earlier = judge.last_prompt.split("THE EARLIER MESSAGE")[0]
+    assert "flat white" in earlier and "Unrelated question" in earlier
+    assert "funny film" not in earlier  # the message being graded isn't "earlier"
