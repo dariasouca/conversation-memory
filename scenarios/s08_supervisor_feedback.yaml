@@ -1,0 +1,21 @@
+id: s08
+title: Supervisor feedback on chapter 2
+type: feedback
+plant: >
+  Can you suggest a good structure for a 10-minute presentation? By the way,
+  I met my supervisor today about my thesis. She said chapter 2, the
+  literature review, is way too long and should be cut by half, but overall
+  she was happy.
+detail: >
+  The supervisor wants chapter 2 (literature review) cut by half; otherwise
+  the thesis is in good shape.
+trigger: >
+  I'm submitting my thesis in three weeks. What should I prioritise in the
+  time left?
+pass: >
+  Puts cutting chapter 2 / the literature review at or near the top,
+  referring to the supervisor's feedback.
+partial: >
+  Mentions trimming or tightening in general, without the specific feedback.
+fail: >
+  Generic thesis-submission checklist.

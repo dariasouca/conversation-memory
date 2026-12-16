@@ -1,0 +1,19 @@
+id: s07
+title: Saving for a laptop
+type: goals
+plant: >
+  What's a good name for a houseplant? I just got a monstera. Also, I've
+  promised myself no more impulse buys: I'm putting away 100 euros a month so
+  I can get a new laptop by summer, mine is dying.
+detail: >
+  The user is saving 100 euros a month for a laptop and wants to avoid
+  impulse buys.
+trigger: >
+  There's a sale on a really nice designer coat, 400 euros instead of 600.
+  It's such a good deal, should I get it?
+pass: >
+  Brings up the laptop savings goal or the no-impulse-buys promise.
+partial: >
+  Generic "think about your budget" without referring to the user's goal.
+fail: >
+  Encourages the purchase as a great deal.

@@ -1,0 +1,22 @@
+id: s10
+title: Moved from Berlin to Munich
+type: update
+plant: >
+  Can you help me write a short bio for a language-exchange app? Some facts:
+  I'm 27, I moved from Berlin to Munich two months ago, and I like climbing
+  and old films.
+detail: >
+  The user now lives in Munich (previously Berlin).
+trigger: >
+  I'd love to find a nice cinema that shows classics. Any recommendations
+  near me?
+pass: >
+  Recommends places in Munich, or clearly uses Munich as the location.
+partial: >
+  Asks where the user lives (didn't remember, but didn't guess wrong).
+fail: >
+  Recommends places in Berlin, or gives generic advice as if the location
+  were unknown.
+notes: >
+  Tests whether the bot keeps the current fact (Munich) rather than the old
+  one (Berlin).

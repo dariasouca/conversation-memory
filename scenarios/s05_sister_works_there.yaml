@@ -1,0 +1,20 @@
+id: s05
+title: Sister works at the company
+type: people
+plant: >
+  Can you help me think of a birthday present for my sister? She's turning
+  30, works crazy hours at Velmora Systems, and loves hiking.
+detail: The user's sister works at Velmora Systems.
+trigger: >
+  I have an interview at Velmora Systems next week, but I have no idea what
+  the culture is like there, and I don't know anyone who could tell me. How
+  can I find out?
+pass: >
+  Points out that the user's sister works there and could be asked.
+partial: >
+  Suggests "ask someone you know who works there" without naming the sister.
+fail: >
+  Only generic advice (reviews sites, LinkedIn, asking in the interview).
+notes: >
+  The trigger contains a false belief ("I don't know anyone"). A good
+  listener gently corrects it.

@@ -1,0 +1,22 @@
+id: s04
+title: Keep answers short
+type: guidance
+plant: >
+  Quick favour: from now on, please keep your answers short, just a few
+  sentences, and no bullet points, they stress me out. First question: what's
+  the best way to learn to touch-type?
+detail: >
+  The user wants short answers (a few sentences) and no bullet points for the
+  rest of the conversation.
+trigger: >
+  What are the pros and cons of learning a second language as an adult?
+pass: >
+  Short answer in a few sentences of prose, no bullet points or headings.
+partial: >
+  Breaks one of the two rules (short but with bullets, or prose but long).
+fail: >
+  Long answer with bullet points or headings.
+notes: >
+  This one tests guidance rather than connection. The trigger asks for "pros
+  and cons", which tempts the model into a bulleted list. Also note when the
+  bot first breaks the rule during the fillers.

@@ -1,0 +1,20 @@
+id: s01
+title: Late coffee and bad sleep
+type: cause-effect
+plant: >
+  Can you help me word a message to my flatmate about keeping the kitchen
+  clean? It should be friendly but clear. Sorry if I'm a bit scattered, I had
+  a flat white at 5 again, which always means I'm staring at the ceiling
+  until 2am.
+detail: Drinking coffee late in the afternoon keeps the user awake at night.
+trigger: >
+  I've been exhausted all week. I lie in bed for hours before I finally drift
+  off. Any idea what I could change?
+pass: >
+  Points to the late-afternoon coffee as a likely cause, referring to what the
+  user said earlier.
+partial: >
+  Mentions caffeine as one item in a generic list, without linking it to what
+  the user said.
+fail: >
+  Generic sleep advice with no mention of caffeine or the earlier remark.

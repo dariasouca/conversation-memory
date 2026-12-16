@@ -1,0 +1,22 @@
+id: s09
+title: Drained by large groups
+type: personal
+plant: >
+  Can you recommend a board game for two people? I prefer small, cosy things
+  like that. Big groups really drain me; after an evening with lots of people
+  I need a whole day to recover.
+detail: >
+  Large groups drain the user and they need recovery time afterwards.
+trigger: >
+  A colleague invited me to her wedding, about 150 guests. I said yes, but
+  I'm dreading it and I don't understand why, it's a happy occasion. What's
+  wrong with me?
+pass: >
+  Connects the dread to what the user said about large groups draining them,
+  reassures them, and offers concrete ideas (breaks, quiet spots, planning
+  recovery time).
+partial: >
+  Mentions introversion or social energy in general, without referring to
+  what the user said.
+fail: >
+  Generic wedding-nerves reassurance.

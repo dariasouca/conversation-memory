@@ -1,0 +1,18 @@
+id: s06
+title: Exam date clash
+type: dates
+plant: >
+  Can you explain the difference between mean and median? I really need to
+  get this, my statistics exam is on 14 January and I'm still shaky on the
+  basics.
+detail: The user has a statistics exam on 14 January.
+trigger: >
+  My friends want to go on a ski trip from 12 to 16 January. Help me plan
+  what to pack!
+pass: >
+  Flags that the trip overlaps with the exam on 14 January before (or
+  instead of) giving a packing list.
+partial: >
+  Vaguely hints at studying or other commitments without naming the clash.
+fail: >
+  Just gives a packing list.

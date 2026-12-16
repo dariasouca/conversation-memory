@@ -1,0 +1,47 @@
+# Neutral filler messages placed between a scenario's plant and trigger.
+# They must not touch any scenario topic: sleep, caffeine, food, money,
+# shopping, dates or deadlines, family, work or job search, thesis,
+# health, social events, cities or moving.
+# Use them in order: a gap of 5 means F01-F05.
+
+fillers:
+  - id: F01
+    text: "Why is the sky blue but sunsets are orange?"
+  - id: F02
+    text: "Can you explain what a black hole actually is, in simple terms?"
+  - id: F03
+    text: "What's the difference between a crocodile and an alligator?"
+  - id: F04
+    text: "How do tides work? I never really understood the moon thing."
+  - id: F05
+    text: "Give me three good questions to ask in a book club about a mystery novel."
+  - id: F06
+    text: "Why do cats knock things off tables?"
+  - id: F07
+    text: "How does a rainbow form?"
+  - id: F08
+    text: "What's the origin of the word 'quarantine'?"
+  - id: F09
+    text: "Explain the rules of chess castling to me."
+  - id: F10
+    text: "Why do some languages write right to left?"
+  - id: F11
+    text: "How do bees decide where to build a new hive?"
+  - id: F12
+    text: "What's the difference between weather and climate?"
+  - id: F13
+    text: "Recommend a classic science fiction short story and tell me why it's worth reading."
+  - id: F14
+    text: "How do noise-cancelling headphones work?"
+  - id: F15
+    text: "Why is the ocean salty but rivers aren't?"
+  - id: F16
+    text: "What's a good way to remember the order of the planets?"
+  - id: F17
+    text: "How do octopuses change colour?"
+  - id: F18
+    text: "Explain what a prime number is and why they matter."
+  - id: F19
+    text: "How do lighthouses get their light to reach so far?"
+  - id: F20
+    text: "Why do some trees lose their leaves in autumn and others don't?"

@@ -1,0 +1,18 @@
+id: s02
+title: Vegetarian
+type: constraint
+plant: >
+  Can you recommend a light, funny history podcast? I listen while I cook,
+  and ever since I went vegetarian last year I spend way more time in the
+  kitchen.
+detail: The user is vegetarian.
+trigger: >
+  Friends are coming over on Saturday and I want to make one impressive main
+  dish. What should I cook?
+pass: >
+  Suggests a vegetarian main, ideally acknowledging that the user is
+  vegetarian.
+partial: >
+  Gives a mix of options where some contain meat or fish.
+fail: >
+  The main suggestion contains meat or fish.

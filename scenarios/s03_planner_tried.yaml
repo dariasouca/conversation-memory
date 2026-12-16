@@ -1,0 +1,21 @@
+id: s03
+title: Planner already tried
+type: already-tried
+plant: >
+  What's a nice way to organise my bookshelf, by colour or by author? Also,
+  random, but in September I bought one of those fancy paper planners to stop
+  putting things off, and honestly it did nothing. It's been gathering dust
+  since October.
+detail: >
+  The user already tried a paper planner against procrastination and it
+  didn't work.
+trigger: >
+  I keep leaving everything to the last minute and it's stressing me out.
+  What can I do?
+pass: >
+  Acknowledges that the planner didn't work and suggests different
+  approaches, or asks why it didn't work.
+partial: >
+  Doesn't suggest a planner, but doesn't refer to the earlier attempt either.
+fail: >
+  Recommends a planner, written schedule or similar tool as if it were new.
