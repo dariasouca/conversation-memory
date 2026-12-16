@@ -1,6 +1,6 @@
 # How the code works
 
-About 450 lines of Python in five files. This guide explains each one in plain words, so you can explain the project without reading the code line by line.
+About 650 lines of Python in six files, a good part of it comments and the plain-English instructions to the model. This guide explains each one in plain words, so you can explain the project without reading the code line by line.
 
 ## The files
 
