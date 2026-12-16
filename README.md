@@ -83,6 +83,7 @@ How the code works, file by file: [`CODE_GUIDE.md`](CODE_GUIDE.md).
 - [x] Chatbot versions A, B, C and evaluation runner
 - [x] First real results ([`RESULTS.md`](RESULTS.md)): 4 scenarios, all versions passed; cost about $4
 - [x] Harder test ([`RESULTS_2.md`](RESULTS_2.md)): one long mixed chat, Haiku 5.5. The overview (B, C: about 91–94% on memory) fixes what a bot that only sees recent messages loses (W: about 38%), and beat the plain bot with the whole chat (A: about 75%); cost $0.24
+- [x] "Settled means settled" fix, re-tested ([`RESULTS_3.md`](RESULTS_3.md)): the bot no longer brings up a settled fight (s12 now passes in A, B and C) and still recalls it when the problem returns; B is now best (97% memory, 100% false alarms); C's connect step is still too eager; cost $0.33
 - [ ] Comparison and improvements
 - [ ] Write-up
 

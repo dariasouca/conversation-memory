@@ -123,6 +123,8 @@ Safety features in place:
 
 **Harder test:** one long mixed conversation per version (16 details, 26 later messages), all with the small Haiku model, in [`RESULTS_2.md`](RESULTS_2.md). A bot that only sees the last 6 exchanges (W) scored about 38% on memory; the same bot with the overview (B, C) scored about 91–94%, and even beat the plain bot with the whole chat (A, about 75%). The connect step (C) made two false alarms, and "settled" situations stayed the hardest. Cost $0.24.
 
+**"Settled means settled" fix:** settled and set-aside memories were taken out of the normal overview and the rules tightened. Re-run of the harder test in [`RESULTS_3.md`](RESULTS_3.md): the settled fight is no longer brought up (s12 now passes in A, B and C), and recall still works when the problem returns or the user raises it again. B is now the best version (97% memory, 100% false alarms). C's connect step still adds unwanted personal asides. Cost $0.33.
+
 **Known limits:**
 - The judge is a model and can be wrong, so a sample of its verdicts needs checking by hand.
 - All situations are shown to CONNECT at once. That works for dozens, but years of chats would need a search step.
