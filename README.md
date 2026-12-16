@@ -44,6 +44,8 @@ All scenarios are invented. No real personal conversations are used.
 ## Status
 
 - [x] First 10 scenarios
+- [x] Chatbot design ([`DESIGN.md`](DESIGN.md))
+- [ ] False-alarm scenarios
 - [ ] Manual pilot on ChatGPT and Claude
 - [ ] Automated runner and scoring
 - [ ] Memory fixes and comparison
