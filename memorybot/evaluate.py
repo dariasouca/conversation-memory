@@ -35,8 +35,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SCORE = {"pass": 1.0, "partial": 0.5, "fail": 0.0}
 
 
-def load_scenarios(ids: list[str] | None = None) -> list[dict]:
-    files = sorted((ROOT / "scenarios").glob("*.yaml"))
+def load_scenarios(ids: list[str] | None = None, folder: str = "scenarios") -> list[dict]:
+    files = sorted((ROOT / folder).glob("*.yaml"))
     data = [yaml.safe_load(p.read_text()) for p in files]
     scenarios = [d for d in data if isinstance(d, dict) and "id" in d]  # skips fillers and plans
     return [s for s in scenarios if not ids or s["id"] in ids]
@@ -188,7 +188,8 @@ def main() -> None:
             needed = len(plan["plants"]) * plan["fillers_between"] + plan["gap"]
             if needed > len(fillers):
                 parser.error(f"the plan needs {needed} filler messages, there are {len(fillers)}")
-            scenarios = {s["id"]: s for s in load_scenarios()}
+            # The held-out set lives in its own folder (see scenarios/heldout/README.md).
+            scenarios = {s["id"]: s for s in load_scenarios(folder=plan.get("scenario_dir", "scenarios"))}
             for version in args.versions:
                 run_mixed(plan, scenarios, version, fillers, llm, helper, judge, on_row=show)
         else:

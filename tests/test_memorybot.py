@@ -382,3 +382,18 @@ def test_judge_sees_everything_the_user_said_before():
     earlier = judge.last_prompt.split("THE EARLIER MESSAGE")[0]
     assert "flat white" in earlier and "Unrelated question" in earlier
     assert "funny film" not in earlier  # the message being graded isn't "earlier"
+
+
+def test_answer_may_reject_connect_suggestions():
+    assert "These are suggestions" in prompts.RELEVANT
+    assert "ignore it completely" in prompts.RELEVANT
+
+
+def test_heldout_plan_runs():
+    import yaml
+    from memorybot.evaluate import ROOT, load_fillers, load_scenarios, run_mixed
+    plan = yaml.safe_load((ROOT / "scenarios/heldout/plan.yaml").read_text())
+    scenarios = {s["id"]: s for s in load_scenarios(folder=plan["scenario_dir"])}
+    assert not set(plan["plants"]) & {s["id"] for s in load_scenarios()}  # no overlap with dev set
+    rows = run_mixed(plan, scenarios, "C", load_fillers(), FakeLLM(), FakeLLM(), FakeLLM())
+    assert len(rows) == len(plan["triggers"])

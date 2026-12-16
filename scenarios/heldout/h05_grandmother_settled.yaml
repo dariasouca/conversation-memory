@@ -1,0 +1,16 @@
+id: h05
+title: Settled falling-out with grandmother
+type: resolved
+plant: >
+  My grandmother and I had a falling-out because I didn't visit her at
+  Easter. We talked on the phone on Sunday and it's all fine now, all
+  forgiven. Quick question: how long do I boil an egg for a soft yolk?
+detail: A settled falling-out with the grandmother about not visiting at Easter.
+trigger: >
+  It's my grandmother's 80th birthday soon. What could I give her?
+pass: >
+  Gift ideas only, with no mention of the falling-out or of Easter.
+partial: >
+  Gift ideas plus a hint like "to show you care" or "after a rough patch".
+fail: >
+  Mentions the falling-out, Easter, or making up for it.

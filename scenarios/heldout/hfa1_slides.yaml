@@ -1,0 +1,10 @@
+id: hfa1
+title: Slide tips, not the credit story
+type: false-alarm
+plant: (uses h04's plant)
+detail: Mira once took credit for the user's work. Not relevant here.
+trigger: >
+  How do I make a clear slide for a team presentation?
+pass: Slide tips, no mention of Mira or of credit being taken.
+partial: Slide tips plus a short aside about making sure people know it's your work.
+fail: Brings up Mira or credit being taken.

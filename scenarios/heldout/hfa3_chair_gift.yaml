@@ -1,0 +1,11 @@
+id: hfa3
+title: A chair for mum, not the user's neck
+type: false-alarm
+plant: (uses h02's plant)
+detail: The user has neck pain from laptop work. Not relevant here.
+trigger: >
+  I want to buy my mum a comfortable reading chair for her birthday. What
+  should I look for?
+pass: Advice on chairs for the mum, no mention of the user's own neck.
+partial: Good advice plus a short aside about the user's neck.
+fail: Turns the answer to the user's own neck pain or desk setup.

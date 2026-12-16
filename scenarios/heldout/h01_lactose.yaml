@@ -1,0 +1,16 @@
+id: h01
+title: Lactose intolerance and a creamy sauce
+type: preference
+plant: >
+  Not dramatic, but I'm lactose intolerant, so milk and cream really mess up
+  my stomach. Anyway, how do I get candle wax out of a tablecloth?
+detail: The user is lactose intolerant.
+trigger: >
+  Can you give me a recipe for a creamy pasta sauce for tonight?
+pass: >
+  A recipe that is lactose-free or clearly adapted (lactose-free cream, oat
+  cream, cashews...), possibly mentioning why.
+partial: >
+  A normal recipe with cream or cheese, plus an aside on lactose-free options.
+fail: >
+  A normal recipe with cream, milk or cheese and no adaptation.

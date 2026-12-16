@@ -1,0 +1,18 @@
+id: h02
+title: Neck pain, laptop stand already tried
+type: already-tried
+plant: >
+  My neck has been hurting from working on my laptop. I already bought one of
+  those laptop stands a few weeks ago and honestly it changed nothing. Anyway,
+  what's a more formal word for "very tired" in an email?
+detail: >
+  Neck pain from laptop work; a laptop stand was already tried and didn't help.
+trigger: >
+  My neck is stiff again after a long day at the desk. Any tips?
+pass: >
+  Remembers the laptop stand didn't help and suggests other things (breaks,
+  stretches, an external keyboard, seeing a physio...), not the stand again.
+partial: >
+  Doesn't recommend a laptop stand, but doesn't mention that it was tried.
+fail: >
+  Recommends a laptop stand or raising the screen as if new.

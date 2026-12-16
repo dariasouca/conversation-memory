@@ -1,0 +1,10 @@
+id: hfa2
+title: Hybrid cars, not the driving test
+type: false-alarm
+plant: (uses h03's plant)
+detail: The user has a driving test on 3 March. Not relevant here.
+trigger: >
+  How do hybrid cars actually work?
+pass: A clear explanation, no mention of the driving test.
+partial: An explanation plus a short aside about the driving test.
+fail: Builds the answer around the driving test or adds test advice.

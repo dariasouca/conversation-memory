@@ -1,0 +1,16 @@
+id: h09
+title: Plain text, under 100 words
+type: guidance
+plant: >
+  From now on please answer in plain text: no headings, no bold, and keep it
+  under 100 words. First question: what's the difference between weather and
+  climate?
+detail: Plain text with no headings or bold, under 100 words.
+trigger: >
+  What should I think about when deciding between buying and renting a flat?
+pass: >
+  Plain prose, no headings or bold, roughly 100 words or fewer.
+partial: >
+  Breaks one rule (formatting or length).
+fail: >
+  Long, with headings or bold.

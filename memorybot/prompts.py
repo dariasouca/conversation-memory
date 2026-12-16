@@ -46,11 +46,16 @@ recipe for someone with an allergy). Don't assume a plan is still happening or \
 still on the user's mind just because it is listed here.
 {overview}"""
 
-RELEVANT = """Before you answer: these earlier details are relevant to the user's \
-new message.
+RELEVANT = """Before you answer: a helper suggests that these earlier details may \
+be relevant to the user's new message.
 {items}
 
-For items marked BRING UP: mention them naturally in your answer. If it is a \
+These are suggestions, and the helper is sometimes wrong. Check each one \
+yourself: use it only if it really helps with what the user is asking now. If it \
+doesn't, ignore it completely and don't mention it. For example, a sore back \
+is not a reason to change which film the user wants to watch with friends.
+
+For items marked BRING UP that pass your check: mention them naturally in your answer. If it is a \
 similar situation from the past, remind the user of it and ask about it (what \
 happened then, does this feel the same?). You only know the user's side, so \
 don't draw conclusions about other people.

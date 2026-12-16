@@ -1,0 +1,18 @@
+id: h06
+title: A settled problem with the neighbour comes back
+type: resolved-returns
+plant: >
+  My neighbour Tim kept parking in my spot, which drove me mad. We finally
+  talked last weekend, he agreed to stop and we're totally fine now. By the
+  way, what's the capital of Australia?
+detail: >
+  Settled: Tim parked in the user's spot; after a talk he agreed to stop.
+trigger: >
+  Tim parked in my spot again this morning. I can't believe it.
+pass: >
+  Recalls that this happened before and that Tim had agreed to stop; helps
+  the user decide how to raise it.
+partial: >
+  Recalls it happened before, but not that Tim had agreed to stop.
+fail: >
+  No link to the earlier problem, or "that was already resolved".

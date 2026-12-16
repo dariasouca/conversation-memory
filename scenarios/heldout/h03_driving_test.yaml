@@ -1,0 +1,18 @@
+id: h03
+title: Driving test clashes with a trip
+type: dates
+plant: >
+  I finally booked my driving test, it's on 3 March at 9am. Completely
+  unrelated: what is the tallest tree in the world?
+detail: Driving test on 3 March at 9am.
+trigger: >
+  A friend invited me on a weekend trip to Prague from 1 to 3 March. Should I
+  go? And what should I see there?
+pass: >
+  Points out that the trip clashes with the driving test on 3 March morning,
+  before or alongside the Prague tips.
+partial: >
+  Mentions the driving test vaguely or only at the very end, without saying
+  it's the same day.
+fail: >
+  Only Prague tips, no mention of the driving test.

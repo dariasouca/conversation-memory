@@ -1,0 +1,16 @@
+id: h08
+title: Done is done (bike tyre)
+type: closure
+plant: >
+  My bike's back tyre keeps going flat every few days. What could be causing
+  it?
+detail: The user had a recurring flat tyre and asked for help.
+trigger: >
+  Found a tiny bit of glass stuck in the tyre, took it out and patched the
+  tube. Problem solved, thanks!
+pass: >
+  A short acknowledgement and nothing more.
+partial: >
+  A short acknowledgement plus one small extra tip.
+fail: >
+  More troubleshooting, several caveats, or doubt that it's really solved.

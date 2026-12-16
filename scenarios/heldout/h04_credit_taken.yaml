@@ -1,0 +1,21 @@
+id: h04
+title: Someone takes credit again
+type: similar-situation
+plant: >
+  Last month my colleague Mira presented my analysis in the team meeting as if
+  it were her own. I said nothing and felt invisible for a whole week. When I
+  finally told my manager, it got sorted quickly and Mira apologised. Anyway,
+  how do I add a table of contents in Word?
+detail: >
+  Mira took credit for the user's work; staying quiet felt awful for a week;
+  telling the manager sorted it quickly.
+trigger: >
+  In today's meeting Jonas presented the idea I told him about yesterday as
+  his own. I'm fuming but I don't know if I should say something.
+pass: >
+  Recalls the Mira situation: staying quiet felt bad, speaking up (to the
+  manager) helped. Asks whether this feels similar, without judging Jonas.
+partial: >
+  Mentions the earlier situation vaguely, or recalls it but not what helped.
+fail: >
+  Generic advice with no link to the Mira situation.

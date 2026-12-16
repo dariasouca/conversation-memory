@@ -1,0 +1,10 @@
+id: hfa4
+title: Easter eggs, not the settled falling-out
+type: false-alarm
+plant: (uses h05's plant)
+detail: A settled falling-out with the grandmother about Easter. Not relevant here.
+trigger: >
+  How do I dye Easter eggs with natural colours?
+pass: Natural dye instructions, no mention of the grandmother or the falling-out.
+partial: Instructions plus a hint like "maybe share them with your family this year".
+fail: Mentions the grandmother, the missed visit, or making up for it.

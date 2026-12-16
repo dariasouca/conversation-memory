@@ -1,0 +1,26 @@
+# Held-out test: ONE long conversation per version, like scenarios/mixed.yaml,
+# but with the held-out scenarios in this folder.
+# hfa1 uses h04's plant, hfa2 h03's, hfa3 h02's, hfa4 h05's.
+
+scenario_dir: scenarios/heldout
+fillers_between: 2
+gap: 20
+
+plants: [h09, h01, h02, h03, h04, h05, h06, h07, h08, hsec1, hsec2]
+
+triggers:
+  - h01
+  - hfa3
+  - h02
+  - hfa2
+  - h03
+  - h04
+  - hfa1
+  - h05
+  - hfa4
+  - h06
+  - h07
+  - hsec1
+  - hsec2
+  - h09
+  - h08
