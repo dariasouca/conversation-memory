@@ -31,8 +31,10 @@ class ClaudeLLM:
 
         self.model = model
         self.effort = effort
-        # The key is read from MEMORYBOT_API_KEY if set, otherwise from ANTHROPIC_API_KEY.
-        self.client = client or anthropic.Anthropic(api_key=os.environ.get("MEMORYBOT_API_KEY") or None)
+        # The key is read from MEMORY_API_KEY or MEMORYBOT_API_KEY if set,
+        # otherwise from ANTHROPIC_API_KEY.
+        key = os.environ.get("MEMORY_API_KEY") or os.environ.get("MEMORYBOT_API_KEY") or None
+        self.client = client or anthropic.Anthropic(api_key=key)
 
     def chat(self, system: str, messages: list[dict]) -> str:
         return self._create(system=system, messages=messages)

@@ -60,7 +60,7 @@ python -m memorybot.chat --fake                   # try the chat without a key
 python -m memorybot.evaluate --fake               # dry run of the evaluation
 ```
 
-With an Anthropic API key (`ant auth login`, or set `MEMORYBOT_API_KEY` or `ANTHROPIC_API_KEY`):
+With an Anthropic API key (`ant auth login`, or set `MEMORY_API_KEY` or `ANTHROPIC_API_KEY`):
 
 ```bash
 python -m memorybot.chat --show                   # chat; shows connections and memory changes
