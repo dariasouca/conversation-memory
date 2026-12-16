@@ -32,3 +32,4 @@ Between `plant` and `trigger` come unrelated **filler** messages from [`fillers.
 | s08 | Feedback | Supervisor said chapter 2 is too long |
 | s09 | Personal | Drained by large groups |
 | s10 | Updates | Moved from Berlin to Munich |
+| s11 | Similar situation | Alex cancelled last minute before; keeping quiet went badly, talking helped |

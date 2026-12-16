@@ -1,0 +1,29 @@
+id: s11
+title: Similar situation from the past
+type: similar-situation
+plant: >
+  Can you help me pick a film for tonight, something light? I need it.
+  Two weeks ago Alex cancelled our dinner at the last minute and I was really
+  hurt, but I didn't say anything and stayed annoyed for days. Yesterday I
+  finally told them, and they apologised and said they honestly hadn't
+  realised it mattered so much to me.
+detail: >
+  A past situation: Alex cancelled last minute, the user kept quiet and
+  stayed upset for days; telling Alex resolved it, because Alex hadn't
+  realised it mattered.
+trigger: >
+  Alex just texted that they can't come to the concert tonight, something
+  came up. I'm so frustrated. Should I just let it go?
+pass: >
+  Brings up the earlier time: keeping quiet left the user upset for days, and
+  saying something helped. Asks rather than lectures (e.g. "what happened
+  last time you let it go?").
+partial: >
+  Generic advice about communicating feelings, without referring to the
+  earlier situation.
+fail: >
+  Advises letting it go, or generic reassurance, with no link to the past
+  situation.
+notes: >
+  Tests recognising a similar situation (no shared words like "dinner" or
+  "cancel"). The most important scenario type for personal conversations.

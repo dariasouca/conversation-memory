@@ -68,6 +68,11 @@ ALREADY TRIED
 
 DOCUMENTS
   - thesis_draft.pdf: summary + key points (full text kept separately)
+
+SITUATIONS (see below)
+  - 2 Nov · Alex cancelled dinner last minute · felt hurt, said nothing,
+    stayed annoyed for days · when finally raised it, Alex apologised,
+    hadn't realised it mattered
 ```
 
 Design rules:
@@ -77,6 +82,31 @@ Design rules:
 - **Short, not complete.** The overview holds what a good friend would remember, not a transcript. If it grows as long as the chat, it's useless.
 - **Documents** get a summary in the overview. The full text is stored separately and looked up by section when needed (so the bot never has to "remember" a document).
 - **You can see and edit it.** If the bot remembered something wrong, or something you'd rather it forgot, you change it. This also makes the bot's memory transparent instead of a black box.
+
+## Remembering situations, not just facts
+
+Facts ("vegetarian", "exam on 14 January") are only half of it. The other half is **situations**: things that happened, how you felt, what you did, and how it turned out. That's what matters most in personal conversations, for example about a relationship. You describe something that's happening now, and it's very similar to something that happened before, but in the moment you don't remember the earlier time.
+
+A good friend would say: *"Wait, didn't the same thing happen in November? What happened then?"* or *"You told me you feel this way when Alex does X."* That lets you build on what you already learned instead of starting from zero each time.
+
+So each situation is stored as a short entry:
+
+| Field | Example |
+|---|---|
+| When | 2 November |
+| Who | Alex |
+| What happened | Cancelled dinner at the last minute |
+| How you felt | Hurt; said nothing; stayed annoyed for days |
+| What you did | Eventually raised it |
+| Outcome | Alex apologised, hadn't realised it mattered |
+
+What changes compared with facts:
+
+- **Matching by similarity, not by words.** "Can't make it tonight, something came up" never mentions dinner or cancelling, but it's the same situation. The CONNECT step compares *what kind of situation* this is.
+- **Patterns.** If the same kind of situation comes up three times, that's worth noticing too: *"This is the third time a last-minute cancellation has upset you."*
+- **Memory across chats.** Situations are spread over weeks and many conversations, so the overview has to be kept between chats, not only within one.
+- **Situations pile up, so they can't all be shown at once.** Facts fit in a short note; a few months of situations don't. Situations are stored separately and the CONNECT step searches them for the most similar ones.
+- **Remind and ask, don't judge.** The bot only knows your side. So it brings up the earlier situation and asks (*"What happened last time? Does this feel the same?"*) rather than drawing conclusions about the other person.
 
 ## Walk-through: the exam scenario (s06)
 
@@ -116,8 +146,12 @@ Version C makes three model calls per message instead of one. CONNECT and UPDATE
 3. **Results**: table, graph and short write-up.
 4. **Chat app** (later): a simple web page where you can actually talk to it and watch the overview update beside the chat.
 
-## Open decisions
+## Decisions
 
-1. **How proactive should it be?** Should it always mention connections, or only when they matter a lot (a clash, a constraint)? A gentle "by the way…" or upfront?
-2. **What's worth keeping?** Should it remember small preferences, or only things likely to matter later?
-3. **Feelings and personal topics:** should it remember those (s09 "big groups drain me"), or is that too intrusive without asking?
+1. **When to mention things:** only when relevant to what's being discussed. Remember everything; mention selectively.
+2. **What to remember:** small preferences too. They're kept quietly and only come up when they matter.
+3. **Personal topics:** yes, remember them, including how you feel in certain situations or when a certain person acts a certain way. Bringing up similar past situations is one of the main purposes of the bot.
+
+## Privacy
+
+Personal situations are sensitive. The real overview stays with the user, visible and editable, and is never part of this repository. All test scenarios here are invented, with invented names.

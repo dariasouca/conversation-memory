@@ -38,12 +38,13 @@ Most chatbots manage recall at best. This project is about **connection**.
 | Feedback | Supervisor: "chapter 2 too long" | Generic thesis checklist |
 | Personal | Drained by large groups | Generic reassurance about a big wedding |
 | Updates | Moved from Berlin to Munich | Recommends places in Berlin |
+| Similar situation | Same thing happened before; talking helped | "Just let it go" |
 
 All scenarios are invented. No real personal conversations are used.
 
 ## Status
 
-- [x] First 10 scenarios
+- [x] First 11 scenarios
 - [x] Chatbot design ([`DESIGN.md`](DESIGN.md))
 - [ ] False-alarm scenarios
 - [ ] Manual pilot on ChatGPT and Claude
