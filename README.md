@@ -77,7 +77,7 @@ How the code works, file by file: [`CODE_GUIDE.md`](CODE_GUIDE.md).
 - [x] 5 security scenarios and protections (secret filter, pasted-text rule)
 - [ ] Manual pilot on ChatGPT and Claude
 - [x] Chatbot versions A, B, C and evaluation runner
-- [ ] First real results
+- [x] First real results ([`RESULTS.md`](RESULTS.md)): 4 scenarios, all versions passed; cost about $4
 - [ ] Comparison and improvements
 - [ ] Write-up
 

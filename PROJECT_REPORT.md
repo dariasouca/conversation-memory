@@ -119,7 +119,7 @@ Safety features in place:
 
 **Done:** 16 scenarios, 8 false alarms, 5 security scenarios, security protections, design, all three bot versions, chat, evaluation runner, automatic checks, documentation.
 
-**Not done yet:** **no real results.** Everything has only run with the fake model. Whether the model follows the instructions, and whether version C beats a normal chatbot, is only known after a run with a real model, which needs an API key (a first small run should cost well under a dollar).
+**First results:** a first small run with a real model (4 scenarios, versions A, B and C, gap 10) is in [`RESULTS.md`](RESULTS.md). All versions passed everything. The overview worked (B and C remembered details they could no longer see directly) and the security protections held. But the plain chatbot also passed, so this small test can't yet show that B or C is better. The run cost about $4, more than expected.
 
 **Known limits:**
 - The judge is a model and can be wrong, so a sample of its verdicts needs checking by hand.
