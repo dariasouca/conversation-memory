@@ -52,13 +52,17 @@ class Memory:
     def get(self, item_id: str) -> Item | None:
         return next((item for item in self.items if item.id == item_id), None)
 
-    def render(self, include_guidance: bool = True) -> str:
+    def closed(self) -> list[Item]:
+        """Items that are settled or set aside."""
+        return [item for item in self.items if item.status != "open"]
+
+    def render(self, include_guidance: bool = True, include_closed: bool = True) -> str:
         """The overview as text, the way the model sees it."""
         parts = []
         for name, (_, heading) in SECTIONS.items():
             if name == "guidance" and not include_guidance:
                 continue
-            items = self.section(name)
+            items = [i for i in self.section(name) if include_closed or i.status == "open"]
             if items:
                 lines = "\n".join(
                     f"  [{item.id}]{LABELS[item.status]} {item.text}"

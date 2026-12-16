@@ -87,7 +87,16 @@ class MemoryBot:
                 guidance="\n".join(f"- {g.text}" for g in guidance)))
 
         system.append(prompts.OVERVIEW.format(
-            overview=self.memory.render(include_guidance=False)))
+            overview=self.memory.render(include_guidance=False, include_closed=False)))
+
+        # Settled and set-aside things are never part of the normal overview, so the
+        # answer can't drift into them. Version C only sees one if CONNECT decided the
+        # user's message really calls for it. Version B has no CONNECT step, so it sees
+        # them in a separate block with strict rules.
+        closed = self.memory.closed()
+        if closed and not self.connect:
+            system.append(prompts.CLOSED.format(
+                items="\n".join(f"- {i.text}" for i in closed)))
 
         if connections:
             lines = []

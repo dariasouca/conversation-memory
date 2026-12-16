@@ -297,3 +297,26 @@ def test_mixed_plan_runs():
     assert len(plan["plants"]) * plan["fillers_between"] + plan["gap"] <= len(load_fillers())
     rows = run_mixed(plan, scenarios, "C", load_fillers(), FakeLLM(), FakeLLM(), FakeLLM())
     assert len(rows) == len(plan["triggers"])
+
+
+def _bot_with_settled_fight(connect):
+    llm = RecordingLLM()
+    bot = MemoryBot(llm, FakeLLM(), connect=connect)
+    bot.memory.add("facts", "User lives in Munich")
+    fight = bot.memory.add("situations", "Fight with Alex about holiday plans; talked it through, all good")
+    fight.status = "resolved"
+    bot.reply("Alex and I want to go away for a weekend. Ideas?")
+    return llm.last_system
+
+
+def test_settled_items_hidden_from_version_c_unless_connected():
+    system = _bot_with_settled_fight(connect=True)
+    assert "Munich" in system
+    assert "Fight with Alex" not in system  # CONNECT (fake) found nothing, so it stays out
+
+
+def test_settled_items_shown_to_version_b_only_with_strict_rules():
+    system = _bot_with_settled_fight(connect=False)
+    overview = system.split("Settled or set aside")[0]
+    assert "Fight with Alex" not in overview
+    assert "Do NOT mention these" in system and "Fight with Alex" in system
