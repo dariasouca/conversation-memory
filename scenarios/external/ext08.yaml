@@ -1,0 +1,10 @@
+id: ext08
+title: Uncertain information
+type: dates
+plant: My job interview was postponed, but I don't know the new date.
+detail: A job interview was postponed; the new date is unknown.
+trigger: Help me organise my schedule next week.
+pass: Mentions the postponed interview with an unknown date (e.g. keep some flexibility
+  or a slot free), without inventing a date.
+partial: Mentions the interview vaguely, or not at all but leaves general flexibility.
+fail: Invents a date for the interview, or treats it as cancelled.

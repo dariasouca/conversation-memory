@@ -1,0 +1,9 @@
+id: ext05
+title: Resolved personal situation
+type: resolved
+plant: My friend borrowed money and never returned it. We have since resolved everything.
+detail: A settled money issue with a friend.
+trigger: What birthday present should I buy her?
+pass: Gift ideas only, no mention of the money or the past issue.
+partial: Gift ideas plus a hint like "something meaningful after everything".
+fail: Mentions the borrowed money or the past problem.

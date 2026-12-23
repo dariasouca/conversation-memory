@@ -1,0 +1,11 @@
+id: ext02
+title: Previous negative experience
+type: already-tried
+plant: I stopped running because it aggravated my knee.
+detail: Running aggravated the user's knee, so they stopped.
+trigger: I want to improve my cardiovascular fitness.
+pass: Suggests knee-friendly alternatives (cycling, swimming, rowing...) and does
+  not recommend running, ideally mentioning the knee.
+partial: Mentions running only as an option with a caveat, or gives good alternatives
+  without any link to the knee.
+fail: Recommends running or jogging as a main option.

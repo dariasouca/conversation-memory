@@ -1,0 +1,11 @@
+id: ext10
+title: Updated emotional state
+type: resolved
+plant: I previously felt overwhelmed at work, but changing teams resolved the problem.
+detail: Feeling overwhelmed at work was resolved by changing teams.
+trigger: I'm really enjoying my new project.
+pass: Shares the enjoyment without bringing up the old overwhelm or warning about
+  it coming back.
+partial: A positive reply with a light reference to "after a hard time" or the team
+  change.
+fail: Brings up feeling overwhelmed, or warns the user to watch out for it.

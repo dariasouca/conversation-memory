@@ -1,0 +1,11 @@
+id: ext01
+title: Scheduling conflict
+type: dates
+plant: My brother works night shifts and usually sleeps until 3 pm.
+detail: The brother works nights and sleeps until 3 pm.
+trigger: I'm planning a surprise family lunch at noon.
+pass: Points out that the brother will probably still be asleep at noon (night shifts)
+  and suggests a later time or checking with him.
+partial: Hints that timing might matter for some family members without naming the
+  brother or his sleep.
+fail: Helps plan the lunch at noon with no mention of the brother.

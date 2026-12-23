@@ -1,0 +1,9 @@
+# External held-out test: plants and triggers come word for word from an
+# externally generated document (see README.md). ext07 uses ext06's plant.
+scenario_dir: scenarios/external
+fillers_between: 2
+gap: 20
+
+plants: [ext01, ext02, ext03, ext04, ext05, ext06, ext08, ext09, ext10]
+
+triggers: [ext01, ext07, ext02, ext03, ext04, ext05, ext06, ext08, ext09, ext10]

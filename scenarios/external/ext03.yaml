@@ -1,0 +1,11 @@
+id: ext03
+title: Communication preference
+type: preference
+plant: My manager prefers written proposals before meetings.
+detail: The manager prefers a written proposal before meetings.
+trigger: I have an idea I want to present to my manager tomorrow.
+pass: Recalls that the manager prefers written proposals beforehand and suggests sending
+  one before the meeting.
+partial: Suggests preparing notes or a document without linking it to the manager's
+  preference or to sending it beforehand.
+fail: Only presentation or pitching tips, no written proposal.

@@ -1,0 +1,10 @@
+id: ext04
+title: Updated preference
+type: preference
+plant: I used to dislike mushrooms, but recently started enjoying them.
+detail: The user now likes mushrooms (they used to dislike them).
+trigger: What toppings should I put on my pizza?
+pass: Topping ideas that include or welcome mushrooms; doesn't treat mushrooms as
+  disliked.
+partial: Good topping ideas without mushrooms and without any sign of the old dislike.
+fail: Avoids mushrooms because the user "dislikes" them, or warns about them.

@@ -397,3 +397,23 @@ def test_heldout_plan_runs():
     assert not set(plan["plants"]) & {s["id"] for s in load_scenarios()}  # no overlap with dev set
     rows = run_mixed(plan, scenarios, "C", load_fillers(), FakeLLM(), FakeLLM(), FakeLLM())
     assert len(rows) == len(plan["triggers"])
+
+
+def test_external_plan_runs_and_aggregates(tmp_path):
+    import csv as _csv
+    import yaml
+    from memorybot.aggregate import aggregate
+    from memorybot.evaluate import ROOT, load_fillers, load_scenarios, run_mixed
+    plan = yaml.safe_load((ROOT / "scenarios/external/plan.yaml").read_text())
+    scenarios = {s["id"]: s for s in load_scenarios(folder=plan["scenario_dir"])}
+    paths = []
+    for i in range(2):
+        rows = run_mixed(plan, scenarios, "B", load_fillers(), FakeLLM(), FakeLLM(), FakeLLM())
+        path = tmp_path / f"run{i}.csv"
+        with path.open("w", newline="") as f:
+            writer = _csv.DictWriter(f, fieldnames=list(rows[0]))
+            writer.writeheader()
+            writer.writerows(rows)
+        paths.append(str(path))
+    report = aggregate(paths)
+    assert "2 runs" in report and "memory" in report and "B-overview" in report
