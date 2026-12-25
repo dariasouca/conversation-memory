@@ -80,9 +80,9 @@ About 800 lines of Python, a good part of it comments and the plain-English inst
 | `llm.py` | Talks to the model; includes a free fake model for testing |
 | `chat.py` | Chat in the terminal; view memory, delete items permanently |
 | `evaluate.py` | Plays the scenarios against A, B and C; a judge model grades each reply pass / partial / fail |
-| `tests/` | 22 automatic checks, using the fake model (no cost) |
+| `tests/` | 34 automatic checks, using the fake model (no cost) |
 
-Models: answers and grading use Claude Opus 5.5. The small CONNECT and UPDATE jobs use the much cheaper Claude Haiku 5.5. Both can be changed in one place.
+Models: in the chat, answers use Claude Opus 5.5 and the small CONNECT and UPDATE jobs use the much cheaper Claude Haiku 5.5. The tests use Haiku for everything by default, to keep them cheap. All models can be changed in one place.
 
 Safety features in place:
 - **Secret filter:** plain code (`security.py`) blocks anything that looks like a password, card number, bank account number or API key from being stored, even if the model tries to.
@@ -117,7 +117,7 @@ Safety features in place:
 
 ## 4. Where it stands
 
-**Done:** 16 scenarios, 8 false alarms, 5 security scenarios, security protections, design, all three bot versions, chat, evaluation runner, automatic checks, documentation.
+**Done:** 16 scenarios, 8 false alarms, 5 security scenarios, 25 held-out scenarios, security protections, design, all four bot versions, chat, evaluation runner, automatic checks, documentation.
 
 **First results:** a first small run with a real model (4 scenarios, versions A, B and C, gap 10) is in [`RESULTS.md`](RESULTS.md). All versions passed everything. The overview worked (B and C remembered details they could no longer see directly) and the security protections held. But the plain chatbot also passed, so this small test can't yet show that B or C is better. The run cost about $4, more than expected.
 
@@ -140,14 +140,43 @@ Safety features in place:
 - One run only. On Haiku, B's memory score ranged from 88% to 100% between runs.
 - Cost $3.66, almost all of it for the Opus answers.
 
+**Held-out test (first set):** 15 new scenarios, written after the design was final and never used for tuning, with new people, topics and wording ([`scenarios/heldout/`](scenarios/heldout/), [`RESULTS_7.md`](RESULTS_7.md)). At the same time, the answer step was allowed to reject the connect step's suggestions. One Haiku run of B and C:
+
+| Version | Memory | False alarms | Security | Tuned tests (Haiku average) |
+|---|---|---|---|---|
+| B, overview | 83% | 100% | 100% | 94% / 100% / 100% |
+| C, overview + connect | 94% | 100% | 100% | 98% / 95% / 100% |
+
+Both dropped a little on new scenarios, as expected. C held up better. B again missed a similar past situation (someone taking credit again), and the "under 100 words" rule was broken by both. Cost $0.11.
+
+**External held-out test:** 10 scenarios from an externally generated document, with its earlier and later messages used word for word ([`scenarios/external/`](scenarios/external/), [`RESULTS_8.md`](RESULTS_8.md)). The design was frozen before the run. All four versions, 5 repetitions on Haiku, mean with 95% confidence interval:
+
+| Version | Memory | False alarms (1 scenario) | Security |
+|---|---|---|---|
+| W, last 6 exchanges | 54% (49–58) | 100% | 100% |
+| A, whole chat | 88% (80–95) | 90% (62–100) | 100% |
+| B, overview | **96%** (92–100) | 80% (46–100) | 100% |
+| C, overview + connect | **98%** (93–100) | 80% (46–100) | 100% |
+
+- **Memory carries over to scenarios the bot never saw.** B and C's intervals don't overlap with W's, so the gap to a chat app that cuts long chats is not luck.
+- **The false-alarm column rests on one scenario,** so its intervals are very wide. In 2 of 5 runs, B and C added an allergy remark to a question about how almonds are harvested. B has no connect step, so this comes from the answer model's own "better safe than sorry" habit, not from CONNECT.
+- **Hardest scenario:** a postponed interview with no new date. When asked to plan next week, most versions didn't mention it (B 2/5, C 3/5). Information without a date seems hard to treat as part of a schedule.
+- **Judge check:** 75 of the judge's grades were checked by hand, with 95% agreement. All 4 disagreements were the judge being too strict.
+- Cost about $0.75–1.00. Run on the owner's computer, because the API key is refused inside cloud sessions.
+
 **Known limits:**
-- The judge is a model and can be wrong, so a sample of its verdicts needs checking by hand.
+- The judge is a model and can be wrong. A hand check found 95% agreement (75 grades), but the check was done by an AI session, not a person.
+- All scenarios, including the held-out ones, were written or chosen with AI help that knew the project. Scenarios written by other people would be a stronger test.
+- Format rules ("no bullet points", "under 100 words") are the least reliable behaviour in every version.
+- Information without a date (a postponed interview) is often not used when planning.
+- B, without the connect step, sometimes misses similar past situations.
 - All situations are shown to CONNECT at once. That works for dozens, but years of chats would need a search step.
 - 20 filler messages so far, so the largest gap is 20 messages.
 - After "forget", the last few messages of the current chat still contain it until they drop out of the recent window.
 
 ## 5. Next steps
 
-1. **First real run:** scenarios s01 and s06 at a gap of 10, versions A and C.
-2. **More protections:** tagging where each memory came from, and an encrypted memory file.
-3. **Full comparison and write-up:** results table and graph, what worked, what didn't, and the trade-off between remembering more and keeping memory safe.
+1. **Scenarios written by other people,** run once on the frozen design.
+2. **A human check of the judge** on a sample of replies.
+3. **A search step** so CONNECT works with thousands of memories, not dozens.
+4. **More protections:** tagging where each memory came from, and an encrypted memory file.
